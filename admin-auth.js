@@ -52,29 +52,37 @@
       .select("full_name, role, is_active").eq("user_id", user.id).maybeSingle();
     if (error || !employee || !employee.is_active) {
       await client.auth.signOut();
-      message("Este usuário não possui permissão de administrador.");
+      message("Este usuário não possui acesso ativo ao Zael.");
+      verifyingUserId = null;
       return;
     }
     close();
     $("#shop").classList.add("hide");
     $("#cartDock").classList.add("hide");
     $("#admin").classList.remove("hide");
-    const roleNames = { admin: "Administrador", attendant: "Atendimento", courier: "Entregador" };\n    $("#zaelAuthState").textContent = "Conectado: " + employee.full_name + " · " + (roleNames[employee.role] || employee.role);
+    const roleNames = { admin: "Administrador", attendant: "Atendimento", courier: "Entregador" };
+    $("#zaelAuthState").textContent = "Conectado: " + employee.full_name + " · " + (roleNames[employee.role] || employee.role);
     $("#zaelSignOut").classList.remove("hide");
     $(".notice").textContent = "Painel administrativo conectado ao banco do Zael. A loja permanece fechada até ser configurada e aberta pelo administrador.";
-    await window.zaelLoadProducts();
+    if (employee.role === "admin") await window.zaelLoadProducts();
+    window.zaelConfigureAccess?.(employee.role);
     window.zaelStartOrderRealtime?.();
     window.scrollTo(0, 0);
+    verifyingUserId = null;
   }
   $("#zaelSignOut").onclick = async () => {
     await client.auth.signOut();
     $("#admin").classList.add("hide");
     $("#shop").classList.remove("hide");
     $("#zaelSignOut").classList.add("hide");
-    $("#zaelAuthState").textContent = "";\n    window.zaelCurrentRole = null;
+    $("#zaelAuthState").textContent = "";
+    window.zaelCurrentRole = null;
     window.scrollTo(0, 0);
   };
   client.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT") $("#zaelSignOut").classList.add("hide");
+    if (event === "SIGNED_OUT") { $("#zaelSignOut").classList.add("hide"); verifyingUserId = null; }
+  });
+  client.auth.getSession().then(({ data }) => {
+    if (data.session?.user) verifyAdmin(data.session.user);
   });
 })();
