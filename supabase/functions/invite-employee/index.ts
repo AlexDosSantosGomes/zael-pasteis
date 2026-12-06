@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     const role = String(payload?.role ?? "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
         !fullName || fullName.length > 100 ||
-        !["attendant", "kitchen", "delivery"].includes(role)) {
+        !["attendant", "courier", "manager"].includes(role)) {
       return response({ error: "Confira nome, e-mail e função do funcionário." }, 400, cors);
     }
 
