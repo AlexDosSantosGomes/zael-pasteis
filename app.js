@@ -45,26 +45,89 @@ function openCart(){
 }
 function qty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart();openCart()}
 function setupCheckout(){
- const form=$("#checkout"), labels=form.querySelectorAll("label");
- labels[0].innerHTML='Modalidade<input value="Entrega" readonly aria-readonly="true">';
- labels[1].innerHTML='Seu nome<input id="customerName" required placeholder="Digite seu nome">';
- labels[2].innerHTML='Observação<input id="orderNotes" placeholder="Alguma orientação?">';
- const address=document.createElement("label");address.id="addressLabel";address.innerHTML='Endereço de entrega<input id="customerAddress" placeholder="Rua, número e bairro" required>';
- const payment=document.createElement("label");payment.innerHTML='Forma de pagamento<select id="paymentMethod"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>';
- const phone=document.createElement("label");phone.innerHTML='Telefone para contato<input id="customerPhone" inputmode="tel" placeholder="(00) 00000-0000">';
- form.insertBefore(address,labels[1]);form.insertBefore(phone,labels[1]);form.insertBefore(payment,form.querySelector("button"));
+ $("#checkout").innerHTML=`
+  <label>Seu nome<input id="customerName" maxlength="100" required autocomplete="name" placeholder="Nome completo"></label>
+  <label>Telefone<input id="customerPhone" required inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+  <label>Rua / Avenida<input id="customerStreet" required maxlength="160" autocomplete="address-line1" placeholder="Nome da rua"></label>
+  <label>Número<input id="customerNumber" required maxlength="30" placeholder="Número"></label>
+  <label>Complemento<input id="customerComplement" maxlength="100" placeholder="Apartamento, casa..."></label>
+  <label>Bairro<input id="customerNeighborhood" required maxlength="100" autocomplete="address-level3" placeholder="Seu bairro"></label>
+  <label>Cidade<input id="customerCity" required maxlength="100" autocomplete="address-level2" placeholder="Sua cidade"></label>
+  <label>Estado<input id="customerState" maxlength="2" autocomplete="address-level1" placeholder="UF"></label>
+  <label>CEP<input id="customerPostalCode" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000"></label>
+  <label>Ponto de referência<input id="customerReference" maxlength="160" placeholder="Próximo a..."></label>
+  <label>Forma de pagamento<select id="paymentMethod" required><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="card">Cartão</option></select></label>
+  <label id="changeLabel" class="hide">Troco para (R$)<input id="changeFor" type="number" min="0" step="0.01" placeholder="0,00"></label>
+  <label>Observações<input id="orderNotes" maxlength="500" placeholder="Alguma orientação?"></label>
+  <button class="blackbtn full" type="submit">Enviar pedido</button>`;
+ $("#paymentMethod").onchange=()=>$("#changeLabel").classList.toggle("hide",$("#paymentMethod").value!=="cash");
 }
 $("#menuSearch").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderShop()};
 $("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
-$("#checkout").onsubmit=e=>{
- e.preventDefault();const total=cartTotal();if(!total.q){alert("Adicione pelo menos um produto ao pedido.");return}
- const address=$("#customerAddress").value.trim();if(!address){alert("Informe o endereço para entrega.");return}
- const order={id:nextOrder++,name:$("#customerName").value.trim(),phone:$("#customerPhone").value.trim(),type:"Entrega",address,payment:$("#paymentMethod").value,notes:$("#orderNotes").value.trim(),items:Object.entries(cart).map(([id,q])=>{const p=data.find(x=>x.id===id);return{name:p.name,quantity:q,price:Number(p.price)}}),total:total.t,status:"Novo",createdAt:new Date().toLocaleString("pt-BR")};
- orders.unshift(order);cart={};updateCart();$("#cartModal").classList.add("hide");
- alert("Pedido de demonstração #"+order.id+" criado. Ainda não foi enviado à loja.");
+$("#checkout").onsubmit=async e=>{
+ e.preventDefault();
+ const entries=Object.entries(cart).filter(([,quantity])=>quantity>0);
+ if(!entries.length){alert("Adicione pelo menos um produto ao pedido.");return}
+ const payload={
+  customer_name:$("#customerName").value.trim(),
+  customer_phone:$("#customerPhone").value.trim(),
+  street:$("#customerStreet").value.trim(),
+  number:$("#customerNumber").value.trim(),
+  complement:$("#customerComplement").value.trim(),
+  neighborhood:$("#customerNeighborhood").value.trim(),
+  city:$("#customerCity").value.trim(),
+  state:$("#customerState").value.trim().toUpperCase(),
+  postal_code:$("#customerPostalCode").value.trim(),
+  reference:$("#customerReference").value.trim(),
+  payment_method:$("#paymentMethod").value,
+  change_for:$("#changeFor").value||null,
+  notes:$("#orderNotes").value.trim(),
+  items:entries.map(([product_id,quantity])=>({product_id,quantity}))
+ };
+ const button=$("#checkout button[type=submit]");
+ button.disabled=true;button.textContent="Enviando pedido...";
+ try{
+  const {data:result,error}=await window.zaelSupabase.functions.invoke("create-delivery-order",{body:payload});
+  if(error)throw error;
+  if(!result?.success||!result?.order?.order_number)throw new Error(result?.error||"Não foi possível confirmar o pedido.");
+  const orderNumber=result.order.order_number;
+  cart={};updateCart();$("#cartModal").classList.add("hide");$("#checkout").reset();
+  alert("Pedido #"+orderNumber+" enviado com sucesso! A loja recebeu seu pedido.");
+ }catch(error){
+  const message=error?.context?.error||error?.message||"Tente novamente em instantes.";
+  alert("Não foi possível enviar o pedido: "+message);
+ }finally{
+  button.disabled=false;button.textContent="Enviar pedido";
+ }
 };
 $("#shopBack").onclick=()=>{$("#admin").classList.add("hide");$("#shop").classList.remove("hide");updateCart();window.scrollTo(0,0)};
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("selected",x===b));renderPanel()};
+async function loadOrders(){
+ const host=$("#ordersList");if(!host)return;
+ host.innerHTML="<p class='fine'>Atualizando pedidos...</p>";
+ const {data:rows,error}=await window.zaelSupabase.from("orders")
+  .select("id,order_number,customer_name,customer_phone,delivery_street,delivery_number,delivery_complement,delivery_neighborhood,delivery_city,delivery_state,delivery_postal_code,delivery_reference,subtotal,delivery_fee,total,payment_method,change_for,notes,status,created_at,order_items(id,product_name,quantity,unit_price,line_total)")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){host.innerHTML="<p class='fine'>Não foi possível carregar os pedidos. Confira sua conexão.</p>";return}
+ orders=rows||[];
+ $("#ordersCount").textContent=orders.length;
+ $("#salesTotal").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((sum,o)=>sum+Number(o.total||0),0));
+ if(!orders.length){host.innerHTML="<p class='fine'>Nenhum pedido recebido ainda.</p>";return}
+ const statuses={pending:"Novo",accepted:"Aceito",preparing:"Em preparo",out_for_delivery:"Saiu para entrega",delivered:"Entregue",cancelled:"Cancelado"};
+ host.innerHTML=orders.map(o=>'<article class="order-card"><div class="order-head"><div><b>Pedido #'+esc(o.order_number)+'</b><small>'+new Date(o.created_at).toLocaleString("pt-BR")+' · '+esc(o.customer_name)+'</small><small>'+esc(o.customer_phone)+'</small></div><strong>'+money(o.total)+'</strong></div><div class="order-info">'+(o.order_items||[]).map(i=>'<div><span>'+esc(i.quantity)+' × '+esc(i.product_name)+'</span><b>'+money(i.line_total)+'</b></div>').join("")+'<p>Entrega: '+money(o.delivery_fee)+' · '+esc(({cash:"Dinheiro",pix:"Pix",card:"Cartão"})[o.payment_method]||o.payment_method)+'</p><small>Endereço: '+esc([o.delivery_street,o.delivery_number,o.delivery_complement,o.delivery_neighborhood,o.delivery_city,o.delivery_state].filter(Boolean).join(", "))+'</small>'+(o.delivery_reference?'<small>Referência: '+esc(o.delivery_reference)+'</small>':"")+(o.notes?'<small>Obs.: '+esc(o.notes)+'</small>':"")+(o.change_for?'<small>Troco para: '+money(o.change_for)+'</small>':"")+'</div><div class="rowitem order-actions"><span class="status">'+esc(statuses[o.status]||o.status)+'</span><select data-order-status="'+o.id+'" aria-label="Status do pedido"><option value="pending" '+(o.status==="pending"?"selected":"")+'>Novo</option><option value="accepted" '+(o.status==="accepted"?"selected":"")+'>Aceito</option><option value="preparing" '+(o.status==="preparing"?"selected":"")+'>Em preparo</option><option value="out_for_delivery" '+(o.status==="out_for_delivery"?"selected":"")+'>Saiu para entrega</option><option value="delivered" '+(o.status==="delivered"?"selected":"")+'>Entregue</option><option value="cancelled" '+(o.status==="cancelled"?"selected":"")+'>Cancelar</option></select></div></article>').join("");
+ host.querySelectorAll("[data-order-status]").forEach(select=>select.onchange=async()=>{
+  const {error}=await window.zaelSupabase.from("orders").update({status:select.value}).eq("id",select.dataset.orderStatus);
+  if(error){alert("Não foi possível atualizar o status.");await loadOrders();return}
+  await loadOrders();
+ });
+}
+let orderRealtimeChannel=null;
+window.zaelStartOrderRealtime=function(){
+ if(orderRealtimeChannel)return;
+ orderRealtimeChannel=window.zaelSupabase.channel("zael-admin-orders")
+  .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{if(tab==="orders")loadOrders()})
+  .subscribe();
+};
 function renderPanel(){
  $("#prodCount").textContent=data.length;$("#ordersCount").textContent=orders.length;$("#salesTotal").textContent=money(orders.reduce((s,o)=>s+o.total,0));
  const p=$("#panel");
@@ -74,7 +137,9 @@ function renderPanel(){
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
   document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{const x=data.find(v=>v.id===b.dataset.toggle);if(!x)return;const {error}=await window.zaelSupabase.from("products").update({is_available:!x.active}).eq("id",x.id);if(error){alert("Não foi possível atualizar a disponibilidade.");return}await window.zaelLoadProducts()});
  }else if(tab==="orders"){
-  p.innerHTML='<div class="paneltop"><div><label>ACOMPANHAMENTO</label><h2>Pedidos ('+orders.length+')</h2></div><span class="fine">Pedidos ainda não conectados ao banco</span></div><p class="fine">O checkout está em demonstração e não recebe pedidos reais.</p>';
+  p.innerHTML='<div class="paneltop"><div><label>ACOMPANHAMENTO</label><h2>Pedidos</h2></div><button class="smallbtn" id="refreshOrders">Atualizar</button></div><div id="ordersList"><p class="fine">Carregando pedidos...</p></div>';
+  $("#refreshOrders").onclick=loadOrders;
+  loadOrders();
  }else if(tab==="stock"){
   p.innerHTML='<label>CONTROLE INTERNO</label><h2>Estoque</h2><p class="fine">O módulo será conectado após cadastro dos ingredientes e receitas.</p>';
  }else if(tab==="cash"){
