@@ -48,6 +48,7 @@ window.zaelLoadProducts=async function(){
 function cartTotal(){let q=0,t=0;Object.entries(cart).forEach(([id,n])=>{const p=data.find(x=>x.id===id);if(p){q+=n;t+=Number(p.price)*n}});return{q,t}}
 function updateCart(){const t=cartTotal();$("#cartDock").classList.toggle("hide",!t.q||!storeOpen);$("#qty").textContent=t.q+" "+(t.q===1?"item":"itens");$("#sum").textContent=money(t.t)}
 function openCart(){
+ if(!storeOpen){alert("A loja está fechada no momento.");return}
  const entries=Object.entries(cart).filter(([,n])=>n>0);
  $("#cartLines").innerHTML=entries.length?entries.map(([id,n])=>{const p=data.find(x=>x.id===id);return '<div class="cartline"><span><b>'+esc(p.name)+'</b><br>'+money(p.price)+'</span><span><button data-minus="'+id+'">−</button> '+n+' <button data-plus="'+id+'">+</button></span></div>'}).join(""):"Seu carrinho está vazio.";
  document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>qty(b.dataset.minus,-1));
@@ -69,7 +70,8 @@ function setupCheckout(){
   <label>Ponto de referência<input id="customerReference" maxlength="160" placeholder="Próximo a..."></label>
   <label>Forma de pagamento<select id="paymentMethod" required><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="card">Cartão</option></select></label>
   <label id="changeLabel" class="hide">Troco para (R$)<input id="changeFor" type="number" min="0" step="0.01" placeholder="0,00"></label>
-  <label>Observações<input id="orderNotes" maxlength="500" placeholder="Alguma orientação?"></label>\n  <label class="hp-field" aria-hidden="true">Não preencher<input id="website" tabindex="-1" autocomplete="off"></label>
+  <label>Observações<input id="orderNotes" maxlength="500" placeholder="Alguma orientação?"></label>
+  <label class="hp-field" aria-hidden="true">Não preencher<input id="website" tabindex="-1" autocomplete="off"></label>
   <button class="blackbtn full" type="submit">Enviar pedido</button>`;
  $("#paymentMethod").onchange=()=>$("#changeLabel").classList.toggle("hide",$("#paymentMethod").value!=="cash");
 }
@@ -77,8 +79,10 @@ $("#menuSearch").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();rend
 $("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
 $("#checkout").onsubmit=async e=>{
  e.preventDefault();
+ if(!storeOpen){alert("A loja está fechada no momento.");return}
  const entries=Object.entries(cart).filter(([,quantity])=>quantity>0);
- if(!storeOpen){alert("A loja está fechada no momento.");return}\n if(!entries.length){alert("Adicione pelo menos um produto ao pedido.");return}
+ if(!storeOpen){alert("A loja está fechada no momento.");return}
+ if(!entries.length){alert("Adicione pelo menos um produto ao pedido.");return}
  const payload={
   customer_name:$("#customerName").value.trim(),
   customer_phone:$("#customerPhone").value.trim(),
@@ -210,7 +214,8 @@ async function loadStock(){
  const host=$("#stockList");if(!host)return;
  const [itemsResult,movesResult,recipesResult]=await Promise.all([
   window.zaelSupabase.from("inventory_items").select("id,name,unit,quantity,minimum_quantity,unit_cost,is_active").eq("is_active",true).order("name"),
-  window.zaelSupabase.from("inventory_movements").select("id,inventory_item_id,movement_type,quantity,reason,created_at").order("created_at",{ascending:false}).limit(20)
+  window.zaelSupabase.from("inventory_movements").select("id,inventory_item_id,movement_type,quantity,reason,created_at").order("created_at",{ascending:false}).limit(20),
+  window.zaelSupabase.from("product_recipes").select("product_id,inventory_item_id,quantity_required")
  ]);
  if(itemsResult.error){host.innerHTML="<p class='fine'>Não foi possível carregar o estoque.</p>";return}
  const items=itemsResult.data||[];
@@ -218,14 +223,15 @@ async function loadStock(){
  $("#recipeIngredient").innerHTML=items.map(i=>'<option value="'+i.id+'">'+esc(i.name)+' ('+esc(i.unit)+')</option>').join("");
  $("#recipeProduct").innerHTML=data.filter(p=>p.active).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
  const recipeRows=recipesResult.data||[];
- host.innerHTML+='<h3>Fichas técnicas</h3>'+(recipeRows.map(r=>{const product=data.find(p=>p.id===r.product_id),ingredient=items.find(i=>i.id===r.inventory_item_id);return '<div class="rowitem"><span><b>'+esc(product?.name||"Produto")+'</b><small>'+esc(ingredient?.name||"Ingrediente")+' · '+Number(r.quantity_required).toLocaleString("pt-BR")+' '+esc(ingredient?.unit||"")+' por unidade</small></span><button class="smallbtn" data-recipe-delete="'+r.product_id+'|'+r.inventory_item_id+'">Remover</button></div>'}).join("")||'<p class="fine">Nenhuma ficha técnica cadastrada. Sem ficha técnica, o sistema não desconta ingredientes automaticamente.</p>');
- host.querySelectorAll("[data-recipe-delete]").forEach(button=>button.onclick=async()=>{const [product_id,inventory_item_id]=button.dataset.recipeDelete.split("|");const {error}=await window.zaelSupabase.from("product_recipes").delete().eq("product_id",product_id).eq("inventory_item_id",inventory_item_id);if(error){$("#stockFeedback").textContent="Não foi possível remover o ingrediente da receita.";return}await loadStock()});
- $("#recipeForm").onsubmit=async event=>{event.preventDefault();const payload={product_id:$("#recipeProduct").value,inventory_item_id:$("#recipeIngredient").value,quantity_required:Number($("#recipeQuantity").value)};const {error}=await window.zaelSupabase.from("product_recipes").upsert(payload,{onConflict:"product_id,inventory_item_id"});if(error){$("#stockFeedback").textContent="Não foi possível salvar a ficha técnica.";return}$("#recipeForm").reset();$("#stockFeedback").textContent="Ficha técnica atualizada. O consumo será descontado ao aceitar o pedido.";await loadStock()};
  const low=items.filter(i=>Number(i.quantity)<=Number(i.minimum_quantity));
  host.innerHTML='<h3>Ingredientes cadastrados ('+items.length+')</h3>'+(low.length?'<p class="stock-alert">Atenção: '+low.length+' ingrediente(s) no mínimo ou abaixo do mínimo.</p>':"")+(items.map(i=>'<div class="rowitem"><span><b>'+esc(i.name)+'</b><small>'+Number(i.quantity).toLocaleString("pt-BR")+' '+esc(i.unit)+' · mínimo '+Number(i.minimum_quantity).toLocaleString("pt-BR")+' · custo '+money(i.unit_cost)+'</small></span><span class="status">'+(Number(i.quantity)<=Number(i.minimum_quantity)?"Estoque baixo":"Normal")+'</span></div>').join("")||'<p class="fine">Nenhum ingrediente cadastrado.</p>');
  if(movesResult.data?.length){
   host.innerHTML+='<h3>Movimentações recentes</h3>'+movesResult.data.map(m=>{const item=items.find(i=>i.id===m.inventory_item_id);return '<div class="rowitem"><span><b>'+esc(item?.name||"Ingrediente")+' · '+esc(({entry:"Entrada",exit:"Saída",waste:"Desperdício",adjustment:"Ajuste"})[m.movement_type]||m.movement_type)+'</b><small>'+Number(m.quantity).toLocaleString("pt-BR")+' '+esc(item?.unit||"")+' · '+esc(m.reason||"Sem observação")+'</small></span><small>'+new Date(m.created_at).toLocaleDateString("pt-BR")+'</small></div>'}).join("");
  }
+ host.innerHTML+='<h3>Fichas técnicas</h3>'+(recipeRows.map(r=>{const product=data.find(p=>p.id===r.product_id),ingredient=items.find(i=>i.id===r.inventory_item_id);return '<div class="rowitem"><span><b>'+esc(product?.name||"Produto")+'</b><small>'+esc(ingredient?.name||"Ingrediente")+' · '+Number(r.quantity_required).toLocaleString("pt-BR")+' '+esc(ingredient?.unit||"")+' por unidade</small></span><button class="smallbtn" data-recipe-delete="'+r.product_id+'|'+r.inventory_item_id+'">Remover</button></div>'}).join("")||'<p class="fine">Nenhuma ficha técnica cadastrada. Sem ficha técnica, o sistema não desconta ingredientes automaticamente.</p>');
+ host.querySelectorAll("[data-recipe-delete]").forEach(button=>button.onclick=async()=>{const [product_id,inventory_item_id]=button.dataset.recipeDelete.split("|");const {error}=await window.zaelSupabase.from("product_recipes").delete().eq("product_id",product_id).eq("inventory_item_id",inventory_item_id);if(error){$("#stockFeedback").textContent="Não foi possível remover o ingrediente da receita.";return}await loadStock()});
+ $("#recipeForm").onsubmit=async event=>{event.preventDefault();const payload={product_id:$("#recipeProduct").value,inventory_item_id:$("#recipeIngredient").value,quantity_required:Number($("#recipeQuantity").value)};const {error}=await window.zaelSupabase.from("product_recipes").upsert(payload,{onConflict:"product_id,inventory_item_id"});if(error){$("#stockFeedback").textContent="Não foi possível salvar a ficha técnica.";return}$("#recipeForm").reset();$("#stockFeedback").textContent="Ficha técnica atualizada. O consumo será descontado ao aceitar o pedido.";await loadStock()};
+
  $("#newStockItem").onsubmit=async event=>{
   event.preventDefault();
   const payload={name:$("#stockName").value.trim(),unit:$("#stockUnit").value.trim(),quantity:0,minimum_quantity:Number($("#stockMinimum").value),unit_cost:Number($("#stockCost").value),is_active:true};
@@ -262,7 +268,7 @@ async function loadStoreSettings(){
   if(!payload.store_name||!Number.isFinite(payload.delivery_fee)||payload.delivery_fee<0||!Number.isFinite(payload.minimum_order)||payload.minimum_order<0){$("#settingsFeedback").textContent="Confira o nome e os valores informados.";return}
   const result=row.id?await window.zaelSupabase.from("store_settings").update(payload).eq("id",row.id):await window.zaelSupabase.from("store_settings").insert(payload);
   if(result.error){$("#settingsFeedback").textContent="Não foi possível salvar. Confira sua conexão e tente novamente.";return}
-  $("#settingsFeedback").textContent="Configurações salvas. "+(isOpen?"Loja marcada como aberta.":"Loja permanece fechada.");
+  $("#settingsFeedback").textContent="Configurações salvas. "+(isOpen?"Loja marcada como aberta.":"Loja permanece fechada.");await loadStoreStatus();
  };
 }
 function editProduct(id){
