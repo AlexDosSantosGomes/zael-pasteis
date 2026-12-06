@@ -1,47 +1,59 @@
-# Zael Pastéis — desenvolvimento
+# Zael Pastéis
 
-Sistema independente de delivery para a Zael Pastéis. O projeto Sabor do Chef serve somente como referência de experiência: não compartilhar código de produção, banco, credenciais ou configurações.
+Sistema independente de pedidos e gestão para uma pastelaria com operação exclusivamente de delivery.
 
-## Infraestrutura
-- GitHub: `AlexDosSantosGomes/zael-pasteis`
-- Branch de trabalho: `develop/zael-delivery-foundation`
+## Projeto e ambiente
+- Repositório: `AlexDosSantosGomes/zael-pasteis`
+- Branch de desenvolvimento: `develop/zael-delivery-foundation`
 - Supabase exclusivo: `yjvpzifbcejqwlikmykq`
-- O projeto não usa o Supabase do Sabor do Chef.
-- O site ainda não foi publicado. A publicação e a ativação dos endpoints públicos aguardam autorização específica.
-- A loja permanece fechada por padrão.
+- O banco e as credenciais não são compartilhados com o Sabor do Chef.
+- A loja está fechada por padrão (`is_open = false`).
+- O catálogo ainda não tem produtos reais cadastrados.
 
-## Implementado na branch
-- Cardápio responsivo com categorias, busca, produtos e imagens.
-- Catálogo público e painel de produtos conectados ao Supabase.
-- Login administrativo por Supabase Auth e verificação de funcionário ativo com papel admin.
-- CRUD básico de produtos (criar, editar, disponibilidade).
-- Carrinho com quantidades.
-- Checkout preparado para enviar dados de cliente, endereço, pagamento e itens à função server-side.
-- Painel preparado para listar pedidos persistidos e alterar status sem polling, usando Realtime.
-- Migration SQL para cálculo de preços no servidor, validação de produtos ativos, taxa/mínimo de entrega e gravação transacional do pedido.
-- Código da Edge Function `create-delivery-order` preparado para receber o checkout e chamar a RPC com credencial exclusivamente no servidor.
+## Recursos implementados
+- Cardápio público responsivo com categorias, busca, produtos, preços e fotos.
+- Painel administrativo protegido por Supabase Auth.
+- Cadastro, edição e ativação/desativação de produtos.
+- Checkout de delivery com nome, telefone, endereço, pagamento, troco e observações.
+- Validação server-side dos produtos, disponibilidade, taxa e pedido mínimo.
+- Limite básico de pedidos repetidos por telefone e campo honeypot.
+- Painel de pedidos com atualização em tempo real (sem polling).
+- Fluxo de status: novo, aceito, em preparo, saiu para entrega, entregue e cancelado.
+- Acesso de equipe por função: atendimento e entregador; entregador pode concluir entregas, atendimento conduz o preparo.
+- Impressão de comanda pelo navegador.
+- Cadastro de ingredientes, entradas, saídas, desperdício e alertas de estoque mínimo.
+- Fichas técnicas e baixa automática de ingredientes ao aceitar pedidos; estorno em cancelamentos antes da entrega.
+- Financeiro com vendas, despesas, abertura/fechamento de caixa e lançamentos automáticos quando existe caixa aberto.
+- Configurações de loja, taxa de entrega, pedido mínimo, telefone/WhatsApp e controle de abertura.
 
-## Ainda não ativado
-- A migration de checkout ainda não foi aplicada no Supabase.
-- A Edge Function ainda não foi implantada.
-- Portanto, o checkout não deve ser usado para vendas reais.
-- GitHub Pages não foi ativado e não há URL pública de teste neste momento.
-- A loja não deve ser aberta até concluir implantação, testes e configuração comercial.
+## Backend já preparado e ativado no Supabase
+- Migrations 001 a 006 aplicadas no projeto Zael.
+- RPC segura para criar pedidos; apenas a Edge Function com credencial de servidor pode executá-la.
+- Edge Function `create-delivery-order` implantada.
+- Edge Function `invite-employee` implantada; valida sessão e papel de administrador.
+- RLS habilitado nas tabelas operacionais.
+- Realtime habilitado para a tabela de pedidos.
+- A função pública de status expõe apenas nome da loja, abertura, mensagem, taxa e mínimo.
+- A chave de serviço nunca deve ser colocada no navegador.
 
-## Próximas etapas técnicas
-1. Revisar e validar migration e Edge Function no projeto Zael.
-2. Implantar backend somente após autorização para ativar o endpoint público.
-3. Completar módulos de gestão de pedidos, categorias, funcionários, estoque, fichas técnicas, despesas e fechamento de caixa.
-4. Adicionar impressão de comandas e validar comportamento em celular/computador.
-5. Preparar preview no GitHub Pages sem domínio próprio, publicar somente após autorização.
-6. Executar testes integrados antes de qualquer operação real.
+## Publicação
+- Workflow de GitHub Pages criado para a branch de desenvolvimento.
+- Endereço esperado do preview sem domínio próprio: `https://alexdossantosgomes.github.io/zael-pasteis/`.
+- A URL só deve ser considerada disponível depois que o workflow do GitHub Pages concluir com sucesso.
+- A loja continua fechada; não pode receber pedidos enquanto estiver assim.
+- Não foi feito merge em `main`.
 
-## Dados comerciais pendentes
-Os produtos, preços, fotos, telefone/WhatsApp, endereço, horários, áreas/taxa de entrega e regras finais de pagamento devem ser confirmados pelo responsável. Não preencher esses dados com exemplos fictícios.
+## Pendências antes de operar
+1. Confirmar que o preview do GitHub Pages concluiu e testar em celular e computador.
+2. Criar a conta inicial do administrador usando o e-mail autorizado e definir a própria senha.
+3. Cadastrar produtos, preços, fotos e associá-los às categorias.
+4. Confirmar telefone/WhatsApp, taxa, pedido mínimo, horário e área atendida.
+5. Cadastrar ingredientes e fichas técnicas para ativar a baixa automática de estoque.
+6. Concluir testes de pedidos, impressão, caixa, equipe e cancelamento.
+7. Configurar a impressora física e validar o modelo disponível.
+8. Abrir a loja somente quando o responsável decidir começar a receber pedidos.
 
-## Segurança
-- Nunca colocar chave `service_role` no navegador.
-- Não permitir inserção anônima direta nas tabelas operacionais.
-- O checkout público deve passar pela Edge Function e pela RPC transacional.
-- RLS permanece habilitado nas tabelas operacionais.
-- Não habilitar logs, polling ou monitoramentos periódicos sem necessidade.
+## Observações
+- Os métodos Pix, dinheiro e cartão estão cadastrados como escolha no pedido, mas não existe integração de pagamento online; a cobrança é combinada/realizada na entrega.
+- A impressão atual usa a janela de impressão do navegador; integração direta com impressora térmica/Bluetooth ainda precisa ser feita e testada.
+- Não inventar produtos, preços, fotos, endereço, horários ou políticas comerciais.
