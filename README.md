@@ -39,7 +39,9 @@ Sistema independente de pedidos e gestão para uma pastelaria com operação exc
 ## Publicação
 - Workflow de GitHub Pages criado para a branch de desenvolvimento.
 - Endereço esperado do preview sem domínio próprio: `https://alexdossantosgomes.github.io/zael-pasteis/`.
-- O build do site já conclui, mas o deploy está bloqueado pela regra de ambiente do GitHub que permite somente a branch `main`.\n- Para liberar o preview, em Settings → Environments → `zael-preview`, permitir a branch `develop/zael-delivery-foundation` (ou todas as branches) em Deployment branches and tags. Depois disso, reexecutar o workflow.\n- A URL só deve ser considerada disponível depois que o workflow do GitHub Pages concluir com sucesso.
+- O build do site já conclui, mas o deploy está bloqueado pela regra de ambiente do GitHub que permite somente a branch `main`.
+- Para liberar o preview, em Settings → Environments → `zael-preview`, permitir a branch `develop/zael-delivery-foundation` (ou todas as branches) em Deployment branches and tags. Depois disso, reexecutar o workflow.
+- A URL só deve ser considerada disponível depois que o workflow do GitHub Pages concluir com sucesso.
 - A loja continua fechada; não pode receber pedidos enquanto estiver assim.
 - Não foi feito merge em `main`.
 
