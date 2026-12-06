@@ -141,7 +141,7 @@ async function loadOrders(){
  const statuses={pending:"Novo",accepted:"Aceito",preparing:"Em preparo",out_for_delivery:"Saiu para entrega",delivered:"Entregue",cancelled:"Cancelado"};
  const statusOptions=(o)=>{
   const role=window.zaelCurrentRole;
-  const allowed=role==="courier"?(o.status==="out_for_delivery"?["delivered"]:[]):role==="admin"?["pending","accepted","preparing","out_for_delivery","delivered","cancelled"]:o.status==="pending"?["accepted","cancelled"]:o.status==="accepted"?["preparing","cancelled"]:o.status==="preparing"?["out_for_delivery","cancelled"]:[];
+  const allowed=role==="courier"?(o.status==="out_for_delivery"?["delivered"]:[]):(o.status==="pending"?["accepted","cancelled"]:o.status==="accepted"?["preparing","cancelled"]:o.status==="preparing"?["out_for_delivery","cancelled"]:o.status==="out_for_delivery"?(role==="admin"?["delivered","cancelled"]:[]):[]);
   if(!allowed.includes(o.status))allowed.unshift(o.status);
   return allowed.map(status=>'<option value="'+status+'" '+(o.status===status?"selected":"")+'>'+esc(statuses[status]||status)+'</option>').join("");
  };
