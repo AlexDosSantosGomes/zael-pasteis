@@ -40,7 +40,9 @@ Deno.serve(async (req: Request) => {
   if (contentLength > 16_384) return json({ error: "Pedido muito grande." }, 413, headers);
 
   try {
-    const payload = await req.json();
+    const rawBody = await req.text();
+    if (rawBody.length > 16_384) return json({ error: "Pedido muito grande." }, 413, headers);
+    const payload = JSON.parse(rawBody);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return json({ error: "Dados do pedido inválidos." }, 400, headers);
     }
@@ -51,9 +53,21 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Serviço temporariamente indisponível." }, 503, headers);
     }
 
+    if (String(payload.website ?? "").trim()) return json({ error: "Pedido inválido." }, 400, headers);
+    const phone = String(payload.customer_phone ?? "").trim();
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 15) return json({ error: "Informe um telefone válido." }, 400, headers);
+
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const recent = await admin.from("orders").select("id", { count: "exact", head: true })
+      .eq("customer_phone", phone)
+      .gte("created_at", new Date(Date.now() - 10 * 60 * 1000).toISOString())
+      .neq("status", "cancelled");
+    if (recent.error) return json({ error: "Não foi possível validar o pedido agora." }, 503, headers);
+    if ((recent.count ?? 0) >= 3) return json({ error: "Muitos pedidos enviados deste telefone. Aguarde alguns minutos." }, 429, headers);
+
     const { data, error } = await admin.rpc("zael_create_delivery_order", {
       p_payload: payload,
     });
