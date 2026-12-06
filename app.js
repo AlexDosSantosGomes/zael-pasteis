@@ -148,10 +148,32 @@ function renderPanel(){
   p.innerHTML='<div class="paneltop"><div><label>CONTROLE FINANCEIRO</label><h2>Financeiro</h2></div><button class="smallbtn" id="refreshFinance">Atualizar</button></div><div id="financeContent"><p class="fine">Carregando financeiro...</p></div>';
   $("#refreshFinance").onclick=loadFinance;
   loadFinance();
+ }else if(tab==="employees"){
+  p.innerHTML='<div class="paneltop"><div><label>ACESSOS</label><h2>Equipe</h2></div><button class="smallbtn" id="refreshEmployees">Atualizar</button></div><form id="inviteEmployeeForm" class="mini-form"><b>Convidar funcionário</b><label>Nome completo<input id="employeeName" required maxlength="100"></label><label>E-mail<input id="employeeEmail" type="email" required maxlength="254"></label><label>Telefone<input id="employeePhone" maxlength="24"></label><label>Função<select id="employeeRole"><option value="attendant">Atendimento</option><option value="kitchen">Cozinha</option><option value="delivery">Entregador</option></select></label><button class="blackbtn" type="submit">Enviar convite por e-mail</button></form><div id="employeeList"><p class="fine">Carregando equipe...</p></div><p id="employeeFeedback" class="fine" role="status"></p>';
+  $("#refreshEmployees").onclick=loadEmployees;
+  loadEmployees();
  }else{
   p.innerHTML='<label>DADOS DA LOJA</label><h2>Configurações</h2><p class="fine">A loja começa fechada. Não abra antes da conclusão dos testes e da autorização de publicação.</p><form id="storeSettingsForm" class="settings-form"><label>Nome da loja<input id="settingName" maxlength="100" required></label><label>Telefone<input id="settingPhone" maxlength="24"></label><label>WhatsApp<input id="settingWhatsapp" maxlength="24"></label><label>Taxa de entrega (R$)<input id="settingDeliveryFee" type="number" min="0" step="0.01" required></label><label>Pedido mínimo (R$)<input id="settingMinimum" type="number" min="0" step="0.01" required></label><label>Mensagem de funcionamento<input id="settingMessage" maxlength="250"></label><label class="setting-toggle"><input id="settingOpen" type="checkbox"> Loja aberta para receber pedidos</label><button class="blackbtn" type="submit">Salvar configurações</button><p id="settingsFeedback" class="fine" role="status"></p></form><div class="rowitem"><span><b>Operação</b><small>Somente delivery</small></span></div><div class="rowitem"><span><b>Banco de dados</b><small>Supabase exclusivo do Zael</small></span></div><div class="rowitem"><span><b>Publicação</b><small>Desativada até aprovação</small></span></div>';
   loadStoreSettings();
  }
+}
+async function loadEmployees(){
+ const host=$("#employeeList");if(!host)return;
+ const {data,error}=await window.zaelSupabase.from("employees").select("id,user_id,full_name,role,phone,is_active,created_at").order("created_at",{ascending:true});
+ if(error){host.innerHTML="<p class='fine'>Não foi possível carregar a equipe.</p>";return}
+ const employees=data||[];
+ host.innerHTML='<h3>Funcionários ('+employees.length+')</h3>'+employees.map(e=>'<div class="rowitem"><span><b>'+esc(e.full_name)+'</b><small>'+esc(({admin:"Administrador",attendant:"Atendimento",kitchen:"Cozinha",delivery:"Entregador"})[e.role]||e.role)+' · '+esc(e.phone||"Sem telefone")+'</small></span><span class="actions"><span class="status">'+(e.is_active?"Ativo":"Inativo")+'</span>'+(e.role==="admin"?"":'<button class="smallbtn" data-employee-toggle="'+e.id+'">'+(e.is_active?"Desativar":"Ativar")+'</button>')+'</span></div>').join("")||'<p class="fine">Nenhum funcionário cadastrado.</p>';
+ host.querySelectorAll("[data-employee-toggle]").forEach(button=>button.onclick=async()=>{const employee=employees.find(e=>e.id===button.dataset.employeeToggle);if(!employee)return;const {error}=await window.zaelSupabase.from("employees").update({is_active:!employee.is_active}).eq("id",employee.id);if(error){$("#employeeFeedback").textContent="Não foi possível alterar o acesso.";return}await loadEmployees()});
+ $("#inviteEmployeeForm").onsubmit=async event=>{
+  event.preventDefault();
+  const button=$("#inviteEmployeeForm button[type=submit]");button.disabled=true;button.textContent="Enviando convite...";
+  const payload={full_name:$("#employeeName").value.trim(),email:$("#employeeEmail").value.trim(),phone:$("#employeePhone").value.trim(),role:$("#employeeRole").value};
+  const {data:result,error}=await window.zaelSupabase.functions.invoke("invite-employee",{body:payload});
+  button.disabled=false;button.textContent="Enviar convite por e-mail";
+  if(error||!result?.success){$("#employeeFeedback").textContent=result?.error||error?.message||"Não foi possível enviar o convite. A função de convites precisa estar implantada.";return}
+  $("#employeeFeedback").textContent=result.message||"Convite enviado.";
+  $("#inviteEmployeeForm").reset();await loadEmployees();
+ };
 }
 async function loadFinance(){
  const host=$("#financeContent");if(!host)return;
