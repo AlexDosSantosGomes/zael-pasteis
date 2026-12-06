@@ -7,14 +7,14 @@ const data=[
 {id:6,name:"Pastel de Calabresa",cat:"Pastéis",desc:"Linguiça calabresa com cebola.",price:20,emoji:"🥟",active:true},
 {id:7,name:"Pastel de Palmito",cat:"Pastéis",desc:"Palmito picado refogado em molho cremoso.",price:20,emoji:"🥟",active:true}
 ];
-let category="Todos",cart={},tab="products",orders=[],nextOrder=1001;
+let category="Todos",cart={},tab="products",orders=[],nextOrder=1001,searchTerm="";
 const $=s=>document.querySelector(s), money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderShop(){
  const cats=["Todos",...new Set(data.filter(p=>p.active).map(p=>p.cat))];
  $("#cats").innerHTML=cats.map(c=>`<button class="cat ${category===c?"active":""}" data-cat="${c}">${c}</button>`).join("");
  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderShop()});
- const visible=data.filter(p=>p.active&&(category==="Todos"||p.cat===category));
+ const visible=data.filter(p=>p.active&&(category==="Todos"||p.cat===category)&&(`${p.name} ${p.desc}`.toLowerCase().includes(searchTerm)));\n $("#menuResult").textContent=`${visible.length} ${visible.length===1?"produto encontrado":"produtos encontrados"}`;
  $("#items").innerHTML=visible.map(p=>`<article class="product"><div class="photo">${p.emoji||"🥟"}</div><div class="pbody"><h3>${esc(p.name)}</h3><p>${esc(p.desc||"")}</p><div class="pfoot">${money(p.price)}<button class="add" data-add="${p.id}">+</button></div></div></article>`).join("")||"<p>Nenhum produto disponível nesta categoria.</p>";
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
@@ -41,7 +41,7 @@ function setupCheckout(){
  $("#orderType").onchange=()=>{const delivery=$("#orderType").value==="Entrega";$("#addressLabel").classList.toggle("hide",!delivery);$("#customerAddress").required=delivery};
  $("#orderType").dispatchEvent(new Event("change"));
 }
-$("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
+$("#menuSearch").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderShop()};\n$("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
 $("#checkout").onsubmit=e=>{
  e.preventDefault();const total=cartTotal();if(!total.q){alert("Adicione pelo menos um produto ao pedido.");return}
  const type=$("#orderType").value,address=$("#customerAddress").value.trim();
