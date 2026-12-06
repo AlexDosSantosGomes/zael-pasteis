@@ -19,6 +19,36 @@
     </section>`;
   document.body.append(panel);
   const message = (text) => { $("#zaelAuthMessage").textContent = text; };
+  const passwordPanel = document.createElement("div");
+  passwordPanel.id = "zaelPasswordPanel";
+  passwordPanel.className = "shade hide";
+  passwordPanel.innerHTML = `
+    <section class="dialog">
+      <button class="x" id="passwordClose" aria-label="Fechar">×</button>
+      <label>SEGURANÇA DA CONTA</label><h2>Definir ou alterar senha</h2>
+      <form id="passwordForm">
+        <label>Nova senha<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>Confirmar senha<input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="blackbtn full" type="submit">Salvar senha</button>
+      </form>
+      <p id="passwordMessage" class="fine" role="status"></p>
+    </section>`;
+  document.body.append(passwordPanel);
+  $("#passwordOpen").onclick = () => { passwordPanel.classList.remove("hide"); $("#passwordMessage").textContent = ""; };
+  $("#passwordClose").onclick = () => passwordPanel.classList.add("hide");
+  $("#passwordForm").onsubmit = async (event) => {
+    event.preventDefault();
+    const password = $("#newPassword").value;
+    if (password.length < 8 || password !== $("#confirmPassword").value) {
+      $("#passwordMessage").textContent = "As senhas precisam ser iguais e ter pelo menos 8 caracteres.";
+      return;
+    }
+    const { error } = await client.auth.updateUser({ password });
+    if (error) { $("#passwordMessage").textContent = "Não foi possível atualizar a senha. Tente novamente."; return; }
+    $("#passwordMessage").textContent = "Senha atualizada com sucesso.";
+    $("#passwordForm").reset();
+  };
+
   const close = () => panel.classList.add("hide");
   $("#zaelAuthClose").onclick = close;
   $("#adminOpen").onclick = () => { panel.classList.remove("hide"); message(""); };
@@ -63,6 +93,7 @@
     const roleNames = { admin: "Administrador", attendant: "Atendimento", courier: "Entregador" };
     $("#zaelAuthState").textContent = "Conectado: " + employee.full_name + " · " + (roleNames[employee.role] || employee.role);
     $("#zaelSignOut").classList.remove("hide");
+    $("#passwordOpen").classList.remove("hide");
     $(".notice").textContent = "Painel administrativo conectado ao banco do Zael. A loja permanece fechada até ser configurada e aberta pelo administrador.";
     if (employee.role === "admin") await window.zaelLoadProducts();
     window.zaelConfigureAccess?.(employee.role);
@@ -75,6 +106,7 @@
     $("#admin").classList.add("hide");
     $("#shop").classList.remove("hide");
     $("#zaelSignOut").classList.add("hide");
+    $("#passwordOpen").classList.add("hide");
     $("#zaelAuthState").textContent = "";
     window.zaelCurrentRole = null;
     window.scrollTo(0, 0);
