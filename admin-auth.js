@@ -58,8 +58,9 @@
     $("#admin").classList.remove("hide");
     $("#zaelAuthState").textContent = "Conectado: " + employee.full_name;
     $("#zaelSignOut").classList.remove("hide");
-    $(".notice").textContent = "Catálogo conectado ao banco. O checkout e os pedidos ainda estão em demonstração; não utilize para receber pedidos reais.";
+    $(".notice").textContent = "Painel administrativo conectado ao banco do Zael. A loja permanece fechada até ser configurada e aberta pelo administrador.";
     await window.zaelLoadProducts();
+    window.zaelStartOrderRealtime?.();
     window.scrollTo(0, 0);
   }
   $("#zaelSignOut").onclick = async () => {
