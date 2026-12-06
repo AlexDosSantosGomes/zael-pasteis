@@ -1,13 +1,8 @@
 const data=[
-{id:1,name:"Pastel de Carne",cat:"Pastéis",desc:"Carne temperada e cebola.",price:12,emoji:"🥟",active:true},
-{id:2,name:"Pastel de Queijo",cat:"Pastéis",desc:"Queijo derretido e massa crocante.",price:11,emoji:"🧀",active:true},
-{id:3,name:"Pastel Pizza",cat:"Pastéis",desc:"Queijo, presunto, tomate e orégano.",price:13,emoji:"🍕",active:true},
-{id:4,name:"Pastel de Frango",cat:"Pastéis",desc:"Frango desfiado bem temperado.",price:12,emoji:"🥟",active:true},
-{id:5,name:"Pastel Especial",cat:"Pastéis",desc:"Uma combinação especial da casa.",price:16,emoji:"✨",active:true},
-{id:6,name:"Mini Pastéis",cat:"Porções",desc:"Porção para compartilhar.",price:20,emoji:"🍽️",active:true},
-{id:7,name:"Caldo de Cana",cat:"Bebidas",desc:"Geladinho para acompanhar.",price:7,emoji:"🥤",active:true},
-{id:8,name:"Refrigerante Lata",cat:"Bebidas",desc:"Lata 350 ml.",price:6,emoji:"🥫",active:true},
-{id:9,name:"Água Mineral",cat:"Bebidas",desc:"Água 500 ml.",price:4,emoji:"💧",active:true}
+{id:1,name:"Pastel de Carne + Guaracamp",cat:"Pastéis",desc:"Pastel de carne acompanhado de Guaracamp.",price:26.60,emoji:"🥟",active:true},
+{id:2,name:"Pastel de Queijo Minas + Guaracamp",cat:"Pastéis",desc:"Pastel de queijo Minas acompanhado de Guaracamp.",price:19.00,emoji:"🧀",active:true},
+{id:3,name:"Pastel de Frango com Catupiry + Guaracamp",cat:"Pastéis",desc:"Pastel de frango com catupiry acompanhado de Guaracamp.",price:27.30,emoji:"🥟",active:true},
+{id:4,name:"Combo Pastel de Pizza + Coca-Cola 350 ml",cat:"Combos",desc:"Combo com pastel de pizza e Coca-Cola 350 ml.",price:35.00,emoji:"🍕",active:true}
 ];
 let category="Todos",cart={},tab="products",orders=[],nextOrder=1001;
 const $=s=>document.querySelector(s), money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
