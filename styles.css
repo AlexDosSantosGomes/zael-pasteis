@@ -49,3 +49,12 @@
 .stock-alert{background:#fff5e5;border:1px solid #f1d7a8;border-radius:9px;padding:10px;color:#80520b;font-size:12px}
 .panel h3{font:700 17px 'Space Grotesk';margin:22px 0 8px}
 @media(max-width:700px){.stock-grid{grid-template-columns:1fr}.mini-form{padding:13px}}
+
+.store-notice{display:flex;flex-direction:column;gap:4px;padding:13px 16px;margin:0 auto 26px;max-width:1180px;border:1px solid #ead4d4;border-radius:12px;background:#fff7f7;color:#78252b;font-size:13px}
+.store-notice b{font-size:14px}
+.store-notice.is-open{background:#f1fbf4;border-color:#cde9d4;color:#23663a}
+.hp-field{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.order-actions{gap:8px;flex-wrap:wrap}
+.order-actions select{max-width:180px;min-height:38px;border:1px solid #ddd;border-radius:8px;padding:0 8px;background:white}
+.order-actions .smallbtn{white-space:nowrap}
+@media print{body *{visibility:hidden!important}#zael-print-root,#zael-print-root *{visibility:visible!important}#zael-print-root{position:absolute;inset:0;width:100%;padding:0 10px;font:12px monospace;color:#000}#zael-print-root h1,#zael-print-root h2{text-align:center}#zael-print-root .print-line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #777;padding:5px 0}}
