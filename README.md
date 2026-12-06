@@ -1,64 +1,47 @@
-# Zael Pastéis — sistema em desenvolvimento
+# Zael Pastéis — desenvolvimento
 
-Projeto independente para operação de uma pastelaria, com identidade visual preto e branco. O Sabor do Chef é usado apenas como referência de experiência e funcionalidades; nenhum código, banco ou configuração dele deve ser conectado ao Zael sem decisão explícita.
+Sistema independente de delivery para a Zael Pastéis. O projeto Sabor do Chef serve somente como referência de experiência: não compartilhar código de produção, banco, credenciais ou configurações.
 
-## Módulos planejados
+## Infraestrutura
+- GitHub: `AlexDosSantosGomes/zael-pasteis`
+- Branch de trabalho: `develop/zael-delivery-foundation`
+- Supabase exclusivo: `yjvpzifbcejqwlikmykq`
+- O projeto não usa o Supabase do Sabor do Chef.
+- O site ainda não foi publicado. A publicação e a ativação dos endpoints públicos aguardam autorização específica.
+- A loja permanece fechada por padrão.
 
-1. **Cardápio público:** categorias, fotos, sabores, adicionais, carrinho e checkout.
-2. **Pedidos:** entrega, retirada e salão; fila de pedidos, status, observações e histórico.
-3. **Impressão:** comandas formatadas e integração futura com impressora térmica.
-4. **Produtos:** cadastro, preço, disponibilidade, categorias e adicionais.
-5. **Funcionários e acessos:** administrador, atendimento/caixa e produção, com permissões distintas.
-6. **Estoque:** ingredientes, fichas técnicas, entradas, saídas, baixa por venda, alertas e desperdícios.
-7. **Financeiro:** fechamento de caixa, formas de pagamento, totais por modalidade e relatórios.
-8. **Configurações:** dados da loja, horários, entrega, pagamento e preferências operacionais.
+## Implementado na branch
+- Cardápio responsivo com categorias, busca, produtos e imagens.
+- Catálogo público e painel de produtos conectados ao Supabase.
+- Login administrativo por Supabase Auth e verificação de funcionário ativo com papel admin.
+- CRUD básico de produtos (criar, editar, disponibilidade).
+- Carrinho com quantidades.
+- Checkout preparado para enviar dados de cliente, endereço, pagamento e itens à função server-side.
+- Painel preparado para listar pedidos persistidos e alterar status sem polling, usando Realtime.
+- Migration SQL para cálculo de preços no servidor, validação de produtos ativos, taxa/mínimo de entrega e gravação transacional do pedido.
+- Código da Edge Function `create-delivery-order` preparado para receber o checkout e chamar a RPC com credencial exclusivamente no servidor.
 
-## O que já está implementado no protótipo
+## Ainda não ativado
+- A migration de checkout ainda não foi aplicada no Supabase.
+- A Edge Function ainda não foi implantada.
+- Portanto, o checkout não deve ser usado para vendas reais.
+- GitHub Pages não foi ativado e não há URL pública de teste neste momento.
+- A loja não deve ser aberta até concluir implantação, testes e configuração comercial.
 
-- Cardápio responsivo em preto e branco.
-- Sete sabores iniciais cadastrados a R$ 20,00, conforme lista enviada.
-- Busca por nome e descrição e categorias dinâmicas.
-- Carrinho com alteração de quantidades e cálculo do total.
-- Checkout demonstrativo com entrega/retirada, dados do cliente e forma de pagamento.
-- Painel demonstrativo de produtos, pedidos, estoque, financeiro e configurações.
-- Alteração de status dos pedidos e prévia de comanda para impressão.
-- Persistência local no navegador (localStorage) para produtos, pedidos e status, no mesmo dispositivo e navegador.
+## Próximas etapas técnicas
+1. Revisar e validar migration e Edge Function no projeto Zael.
+2. Implantar backend somente após autorização para ativar o endpoint público.
+3. Completar módulos de gestão de pedidos, categorias, funcionários, estoque, fichas técnicas, despesas e fechamento de caixa.
+4. Adicionar impressão de comandas e validar comportamento em celular/computador.
+5. Preparar preview no GitHub Pages sem domínio próprio, publicar somente após autorização.
+6. Executar testes integrados antes de qualquer operação real.
 
-## Limitações atuais — não usar para vendas reais
+## Dados comerciais pendentes
+Os produtos, preços, fotos, telefone/WhatsApp, endereço, horários, áreas/taxa de entrega e regras finais de pagamento devem ser confirmados pelo responsável. Não preencher esses dados com exemplos fictícios.
 
-- A persistência atual é somente local no navegador. Não sincroniza celulares, computadores ou funcionários.
-- Não existe banco de dados conectado, autenticação real ou controle seguro de permissões.
-- Pedidos não são enviados para a loja nem recebidos em tempo real.
-- Estoque e financeiro ainda são demonstrativos; não há baixa real por ingrediente nem fechamento contábil confiável.
-- A impressão abre a caixa de impressão do navegador; não é integração direta com impressora térmica.
-- Os ícones dos produtos são ilustrativos; faltam fotos reais, preços e confirmações finais do cardápio.
-- O site não foi publicado e não deve ser usado para receber pedidos reais.
-
-## Plano de desenvolvimento
-
-### Etapa A — estrutura e experiência
-- Consolidar navegação pública e painel.
-- Finalizar fluxo de carrinho e checkout.
-- Refinar telas de pedidos, produtos, caixa e estoque.
-
-### Etapa B — regras da operação
-- Confirmar entrega, retirada e eventual salão.
-- Definir status, impressão, horários, taxas, pagamentos e perfis de funcionários.
-- Cadastrar produtos, adicionais, ingredientes e fichas técnicas reais.
-
-### Etapa C — infraestrutura independente
-- Conectar ao projeto Supabase da segunda conta, somente com autorização explícita.
-- Criar tabelas, autenticação, permissões e políticas RLS.
-- Substituir armazenamento local por dados persistentes e sincronizados.
-- Implementar atualizações em tempo real sem consultas de polling desnecessárias.
-
-### Etapa D — operação e validação
-- Integrar impressão térmica e testar recuperação de falhas.
-- Validar estoque, fechamento de caixa e relatórios.
-- Testar em celular e computador antes de solicitar aprovação para publicar.
-
-## Regras de segurança do projeto
-
-- Nunca usar o projeto Supabase do Sabor do Chef.
-- Não conectar a segunda conta, publicar, contratar serviço pago ou alterar domínio sem autorização explícita.
-- Não usar dados fictícios como se fossem pedidos ou movimentações reais.
+## Segurança
+- Nunca colocar chave `service_role` no navegador.
+- Não permitir inserção anônima direta nas tabelas operacionais.
+- O checkout público deve passar pela Edge Function e pela RPC transacional.
+- RLS permanece habilitado nas tabelas operacionais.
+- Não habilitar logs, polling ou monitoramentos periódicos sem necessidade.
