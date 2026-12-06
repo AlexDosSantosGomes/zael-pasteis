@@ -1,0 +1,75 @@
+(() => {
+  const client = window.zaelSupabase;
+  const $ = (s) => document.querySelector(s);
+  const panel = document.createElement("div");
+  panel.id = "zaelAuth";
+  panel.className = "shade hide";
+  panel.innerHTML = `
+    <section class="dialog auth-dialog">
+      <button class="x" id="zaelAuthClose" aria-label="Fechar">×</button>
+      <label>ÁREA RESTRITA</label><h2>Acesso administrativo</h2>
+      <p class="fine">Entre com o e-mail autorizado para administrar o Zael Pastéis.</p>
+      <form id="zaelAuthForm">
+        <label>E-mail<input id="zaelEmail" type="email" autocomplete="email" required value="Alexabc220@gmail.com"></label>
+        <label>Senha<input id="zaelPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+        <button class="blackbtn full" type="submit">Entrar</button>
+      </form>
+      <button id="zaelCreateAccount" class="auth-link" type="button">Primeiro acesso? Criar conta de administrador</button>
+      <p id="zaelAuthMessage" class="fine" role="status"></p>
+    </section>`;
+  document.body.append(panel);
+  const message = (text) => { $("#zaelAuthMessage").textContent = text; };
+  const close = () => panel.classList.add("hide");
+  $("#zaelAuthClose").onclick = close;
+  $("#adminOpen").onclick = () => { panel.classList.remove("hide"); message(""); };
+  $("#zaelAuthForm").onsubmit = async (event) => {
+    event.preventDefault();
+    const email = $("#zaelEmail").value.trim().toLowerCase();
+    const password = $("#zaelPassword").value;
+    message("Verificando acesso...");
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) { message("Não foi possível entrar. Confira o e-mail e a senha."); return; }
+    await verifyAdmin(data.user);
+  };
+  $("#zaelCreateAccount").onclick = async () => {
+    const email = $("#zaelEmail").value.trim().toLowerCase();
+    const password = $("#zaelPassword").value;
+    if (email !== "alexabc220@gmail.com") { message("O cadastro inicial está restrito ao e-mail administrador autorizado."); return; }
+    if (password.length < 8) { message("Crie uma senha com pelo menos 8 caracteres."); return; }
+    message("Criando a conta...");
+    const { data, error } = await client.auth.signUp({
+      email, password, options: { data: { full_name: "Administrador Zael" } }
+    });
+    if (error) { message("Não foi possível criar a conta. Verifique se o e-mail já está cadastrado."); return; }
+    if (!data.session) { message("Conta criada. Confira a caixa de entrada para confirmar o e-mail e depois faça login."); return; }
+    await verifyAdmin(data.user);
+  };
+  async function verifyAdmin(user) {
+    const { data: employee, error } = await client.from("employees")
+      .select("full_name, role, is_active").eq("user_id", user.id).maybeSingle();
+    if (error || !employee || !employee.is_active || employee.role !== "admin") {
+      await client.auth.signOut();
+      message("Este usuário não possui permissão de administrador.");
+      return;
+    }
+    close();
+    $("#shop").classList.add("hide");
+    $("#cartDock").classList.add("hide");
+    $("#admin").classList.remove("hide");
+    $("#zaelAuthState").textContent = "Conectado: " + employee.full_name;
+    $("#zaelSignOut").classList.remove("hide");
+    $(".notice").textContent = "Acesso autenticado. Os módulos operacionais ainda estão sendo conectados ao banco. Não utilize este painel para operar pedidos reais.";
+    window.scrollTo(0, 0);
+  }
+  $("#zaelSignOut").onclick = async () => {
+    await client.auth.signOut();
+    $("#admin").classList.add("hide");
+    $("#shop").classList.remove("hide");
+    $("#zaelSignOut").classList.add("hide");
+    $("#zaelAuthState").textContent = "";
+    window.scrollTo(0, 0);
+  };
+  client.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") $("#zaelSignOut").classList.add("hide");
+  });
+})();
