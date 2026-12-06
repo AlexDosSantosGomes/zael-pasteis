@@ -145,8 +145,32 @@ function renderPanel(){
  }else if(tab==="cash"){
   p.innerHTML='<label>FINANCEIRO</label><h2>Financeiro</h2><p class="fine">O fechamento será conectado depois que os pedidos reais estiverem ativos.</p>';
  }else{
-  p.innerHTML='<label>DADOS DA LOJA</label><h2>Configurações</h2><div class="rowitem"><span><b>Nome da loja</b><small>Zael Pastéis</small></span></div><div class="rowitem"><span><b>Operação</b><small>Somente delivery</small></span></div><div class="rowitem"><span><b>Banco de dados</b><small>Supabase Zael conectado</small></span></div><div class="rowitem"><span><b>Publicação</b><small>Desativada até aprovação</small></span></div>';
+  p.innerHTML='<label>DADOS DA LOJA</label><h2>Configurações</h2><p class="fine">A loja começa fechada. Não abra antes da conclusão dos testes e da autorização de publicação.</p><form id="storeSettingsForm" class="settings-form"><label>Nome da loja<input id="settingName" maxlength="100" required></label><label>Telefone<input id="settingPhone" maxlength="24"></label><label>WhatsApp<input id="settingWhatsapp" maxlength="24"></label><label>Taxa de entrega (R$)<input id="settingDeliveryFee" type="number" min="0" step="0.01" required></label><label>Pedido mínimo (R$)<input id="settingMinimum" type="number" min="0" step="0.01" required></label><label>Mensagem de funcionamento<input id="settingMessage" maxlength="250"></label><label class="setting-toggle"><input id="settingOpen" type="checkbox"> Loja aberta para receber pedidos</label><button class="blackbtn" type="submit">Salvar configurações</button><p id="settingsFeedback" class="fine" role="status"></p></form><div class="rowitem"><span><b>Operação</b><small>Somente delivery</small></span></div><div class="rowitem"><span><b>Banco de dados</b><small>Supabase exclusivo do Zael</small></span></div><div class="rowitem"><span><b>Publicação</b><small>Desativada até aprovação</small></span></div>';
+  loadStoreSettings();
  }
+}
+async function loadStoreSettings(){
+ const form=$("#storeSettingsForm");if(!form)return;
+ const {data:rows,error}=await window.zaelSupabase.from("store_settings").select("id,store_name,phone,whatsapp,delivery_fee,minimum_order,is_open,opening_message").order("created_at",{ascending:true}).limit(1);
+ if(error){$("#settingsFeedback").textContent="Não foi possível carregar as configurações.";return}
+ const row=rows?.[0]||{};
+ $("#settingName").value=row.store_name||"Zael Pastéis";
+ $("#settingPhone").value=row.phone||"";
+ $("#settingWhatsapp").value=row.whatsapp||"";
+ $("#settingDeliveryFee").value=Number(row.delivery_fee||0).toFixed(2);
+ $("#settingMinimum").value=Number(row.minimum_order||0).toFixed(2);
+ $("#settingMessage").value=row.opening_message||"";
+ $("#settingOpen").checked=Boolean(row.is_open);
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const isOpen=$("#settingOpen").checked;
+  if(isOpen&&!confirm("Confirma abrir a loja? Só faça isso depois de concluir os testes e autorizar a operação."))return;
+  const payload={store_name:$("#settingName").value.trim(),phone:$("#settingPhone").value.trim()||null,whatsapp:$("#settingWhatsapp").value.trim()||null,delivery_fee:Number($("#settingDeliveryFee").value),minimum_order:Number($("#settingMinimum").value),opening_message:$("#settingMessage").value.trim()||null,is_open:isOpen};
+  if(!payload.store_name||!Number.isFinite(payload.delivery_fee)||payload.delivery_fee<0||!Number.isFinite(payload.minimum_order)||payload.minimum_order<0){$("#settingsFeedback").textContent="Confira o nome e os valores informados.";return}
+  const result=row.id?await window.zaelSupabase.from("store_settings").update(payload).eq("id",row.id):await window.zaelSupabase.from("store_settings").insert(payload);
+  if(result.error){$("#settingsFeedback").textContent="Não foi possível salvar. Confira sua conexão e tente novamente.";return}
+  $("#settingsFeedback").textContent="Configurações salvas. "+(isOpen?"Loja marcada como aberta.":"Loja permanece fechada.");
+ };
 }
 function editProduct(id){
  const x=data.find(v=>v.id===id);$("#productForm").reset();$("#pid").value=x?.id||"";$("#formTitle").textContent=x?"Editar produto":"Novo produto";
