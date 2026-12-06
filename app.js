@@ -86,7 +86,6 @@ $("#checkout").onsubmit=async e=>{
  e.preventDefault();
  if(!storeOpen){alert("A loja está fechada no momento.");return}
  const entries=Object.entries(cart).filter(([,quantity])=>quantity>0);
- if(!storeOpen){alert("A loja está fechada no momento.");return}
  if(!entries.length){alert("Adicione pelo menos um produto ao pedido.");return}
  const payload={
   customer_name:$("#customerName").value.trim(),
@@ -102,6 +101,7 @@ $("#checkout").onsubmit=async e=>{
   payment_method:$("#paymentMethod").value,
   change_for:$("#changeFor").value||null,
   notes:$("#orderNotes").value.trim(),
+  website:$("#website").value.trim(),
   items:entries.map(([product_id,quantity])=>({product_id,quantity}))
  };
  const button=$("#checkout button[type=submit]");
@@ -112,9 +112,10 @@ $("#checkout").onsubmit=async e=>{
   if(!result?.success||!result?.order?.order_number)throw new Error(result?.error||"Não foi possível confirmar o pedido.");
   const orderNumber=result.order.order_number;
   cart={};updateCart();$("#cartModal").classList.add("hide");$("#checkout").reset();
-  alert("Pedido #"+orderNumber+" enviado com sucesso! A loja recebeu seu pedido.");
+  alert("Pedido #"+orderNumber+" enviado com sucesso! Total: "+money(result.order.total)+". A loja recebeu seu pedido.");
  }catch(error){
-  const message=error?.context?.error||error?.message||"Tente novamente em instantes.";
+  let message=error?.message||"Tente novamente em instantes.";
+  try{const details=await error?.context?.json();if(details?.error)message=details.error}catch{}
   alert("Não foi possível enviar o pedido: "+message);
  }finally{
   button.disabled=false;button.textContent="Enviar pedido";
