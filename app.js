@@ -1,4 +1,4 @@
-let data=[], categories=[], category="Todos", cart={}, tab="products", orders=[], nextOrder=1001, searchTerm="";
+let data=[], categories=[], category="Todos", cart={}, tab="products", orders=[], nextOrder=1001, searchTerm="", storeOpen=false, storeSettings=null;
 const $=s=>document.querySelector(s);
 const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -8,8 +8,19 @@ function renderShop(){
  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderShop()});
  const visible=data.filter(p=>p.active&&(category==="Todos"||p.cat===category)&&((p.name+" "+(p.description||"")).toLowerCase().includes(searchTerm)));
  $("#menuResult").textContent=visible.length+" "+(visible.length===1?"produto encontrado":"produtos encontrados");
- $("#items").innerHTML=visible.map(p=>'<article class="product"><div class="photo">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':"🥟")+'</div><div class="pbody"><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||"")+'</p><div class="pfoot">'+money(p.price)+'<button class="add" data-add="'+p.id+'">+</button></div></div></article>').join("")||"<p>Nenhum produto disponível nesta categoria.</p>";
- document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
+ $("#items").innerHTML=visible.map(p=>'<article class="product"><div class="photo">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':"🥟")+'</div><div class="pbody"><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||"")+'</p><div class="pfoot">'+money(p.price)+'<button class="add" data-add="'+p.id+'" '+(storeOpen?"":"disabled aria-label=\"Loja fechada\"")+'>+</button></div></div></article>').join("")||"<p>Nenhum produto disponível nesta categoria.</p>";
+ document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{if(!storeOpen)return;cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
+}
+async function loadStoreStatus(){
+ const {data,error}=await window.zaelSupabase.rpc("zael_public_store_status");
+ if(error||!data){storeOpen=false;storeSettings=null;renderShop();updateCart();return}
+ storeSettings=data;storeOpen=Boolean(data.is_open);
+ const notice=$("#storeNotice");
+ if(notice){
+  notice.classList.toggle("is-open",storeOpen);
+  notice.innerHTML='<b>'+(storeOpen?"Estamos recebendo pedidos!":"No momento estamos fechados")+'</b><span>'+esc(data.opening_message|| (storeOpen?"Faça seu pedido pelo cardápio.":"Volte em nosso próximo horário de atendimento."))+'</span>';
+ }
+ renderShop();updateCart();
 }
 async function loadCatalog(){
  const [cr,pr]=await Promise.all([
@@ -35,7 +46,7 @@ window.zaelLoadProducts=async function(){
  renderShop();renderPanel();
 };
 function cartTotal(){let q=0,t=0;Object.entries(cart).forEach(([id,n])=>{const p=data.find(x=>x.id===id);if(p){q+=n;t+=Number(p.price)*n}});return{q,t}}
-function updateCart(){const t=cartTotal();$("#cartDock").classList.toggle("hide",!t.q);$("#qty").textContent=t.q+" "+(t.q===1?"item":"itens");$("#sum").textContent=money(t.t)}
+function updateCart(){const t=cartTotal();$("#cartDock").classList.toggle("hide",!t.q||!storeOpen);$("#qty").textContent=t.q+" "+(t.q===1?"item":"itens");$("#sum").textContent=money(t.t)}
 function openCart(){
  const entries=Object.entries(cart).filter(([,n])=>n>0);
  $("#cartLines").innerHTML=entries.length?entries.map(([id,n])=>{const p=data.find(x=>x.id===id);return '<div class="cartline"><span><b>'+esc(p.name)+'</b><br>'+money(p.price)+'</span><span><button data-minus="'+id+'">−</button> '+n+' <button data-plus="'+id+'">+</button></span></div>'}).join(""):"Seu carrinho está vazio.";
@@ -58,7 +69,7 @@ function setupCheckout(){
   <label>Ponto de referência<input id="customerReference" maxlength="160" placeholder="Próximo a..."></label>
   <label>Forma de pagamento<select id="paymentMethod" required><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="card">Cartão</option></select></label>
   <label id="changeLabel" class="hide">Troco para (R$)<input id="changeFor" type="number" min="0" step="0.01" placeholder="0,00"></label>
-  <label>Observações<input id="orderNotes" maxlength="500" placeholder="Alguma orientação?"></label>
+  <label>Observações<input id="orderNotes" maxlength="500" placeholder="Alguma orientação?"></label>\n  <label class="hp-field" aria-hidden="true">Não preencher<input id="website" tabindex="-1" autocomplete="off"></label>
   <button class="blackbtn full" type="submit">Enviar pedido</button>`;
  $("#paymentMethod").onchange=()=>$("#changeLabel").classList.toggle("hide",$("#paymentMethod").value!=="cash");
 }
@@ -67,7 +78,7 @@ $("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").clas
 $("#checkout").onsubmit=async e=>{
  e.preventDefault();
  const entries=Object.entries(cart).filter(([,quantity])=>quantity>0);
- if(!entries.length){alert("Adicione pelo menos um produto ao pedido.");return}
+ if(!storeOpen){alert("A loja está fechada no momento.");return}\n if(!entries.length){alert("Adicione pelo menos um produto ao pedido.");return}
  const payload={
   customer_name:$("#customerName").value.trim(),
   customer_phone:$("#customerPhone").value.trim(),
@@ -141,7 +152,7 @@ function renderPanel(){
   $("#refreshOrders").onclick=loadOrders;
   loadOrders();
  }else if(tab==="stock"){
-  p.innerHTML='<div class="paneltop"><div><label>CONTROLE DE INGREDIENTES</label><h2>Estoque</h2></div><button class="smallbtn" id="refreshStock">Atualizar</button></div><div class="stock-grid"><form id="newStockItem" class="mini-form"><b>Novo ingrediente</b><label>Nome<input id="stockName" required maxlength="100" placeholder="Ex.: Carne moída"></label><label>Unidade<input id="stockUnit" required maxlength="20" placeholder="kg, g, L, un..."></label><label>Estoque mínimo<input id="stockMinimum" type="number" min="0" step="0.001" value="0" required></label><label>Custo por unidade (R$)<input id="stockCost" type="number" min="0" step="0.01" value="0" required></label><button class="blackbtn" type="submit">Cadastrar ingrediente</button></form><form id="stockMovement" class="mini-form"><b>Movimentar estoque</b><label>Ingrediente<select id="movementItem" required></select></label><label>Tipo<select id="movementType"><option value="entry">Entrada</option><option value="exit">Saída / uso</option><option value="waste">Desperdício</option></select></label><label>Quantidade<input id="movementQuantity" type="number" min="0.001" step="0.001" required></label><label>Custo unitário (opcional)<input id="movementCost" type="number" min="0" step="0.01"></label><label>Motivo<input id="movementReason" maxlength="250" placeholder="Compra, uso, perda..."></label><button class="blackbtn" type="submit">Registrar movimentação</button></form></div><div id="stockList"><p class="fine">Carregando estoque...</p></div><p id="stockFeedback" class="fine" role="status"></p>';
+  p.innerHTML='<div class="paneltop"><div><label>CONTROLE DE INGREDIENTES</label><h2>Estoque</h2></div><button class="smallbtn" id="refreshStock">Atualizar</button></div><div class="stock-grid"><form id="newStockItem" class="mini-form"><b>Novo ingrediente</b><label>Nome<input id="stockName" required maxlength="100" placeholder="Ex.: Carne moída"></label><label>Unidade<input id="stockUnit" required maxlength="20" placeholder="kg, g, L, un..."></label><label>Estoque mínimo<input id="stockMinimum" type="number" min="0" step="0.001" value="0" required></label><label>Custo por unidade (R$)<input id="stockCost" type="number" min="0" step="0.01" value="0" required></label><button class="blackbtn" type="submit">Cadastrar ingrediente</button></form><form id="stockMovement" class="mini-form"><b>Movimentar estoque</b><label>Ingrediente<select id="movementItem" required></select></label><label>Tipo<select id="movementType"><option value="entry">Entrada</option><option value="exit">Saída / uso</option><option value="waste">Desperdício</option></select></label><label>Quantidade<input id="movementQuantity" type="number" min="0.001" step="0.001" required></label><label>Custo unitário (opcional)<input id="movementCost" type="number" min="0" step="0.01"></label><label>Motivo<input id="movementReason" maxlength="250" placeholder="Compra, uso, perda..."></label><button class="blackbtn" type="submit">Registrar movimentação</button></form><form id="recipeForm" class="mini-form"><b>Ficha técnica do produto</b><label>Produto<select id="recipeProduct" required></select></label><label>Ingrediente<select id="recipeIngredient" required></select></label><label>Quantidade usada por unidade<input id="recipeQuantity" type="number" min="0.001" step="0.001" required></label><button class="blackbtn" type="submit">Salvar ingrediente na receita</button></form></div><div id="stockList"><p class="fine">Carregando estoque...</p></div><p id="stockFeedback" class="fine" role="status"></p>';
   $("#refreshStock").onclick=loadStock;
   loadStock();
  }else if(tab==="cash"){
@@ -197,13 +208,19 @@ async function loadFinance(){
 }
 async function loadStock(){
  const host=$("#stockList");if(!host)return;
- const [itemsResult,movesResult]=await Promise.all([
+ const [itemsResult,movesResult,recipesResult]=await Promise.all([
   window.zaelSupabase.from("inventory_items").select("id,name,unit,quantity,minimum_quantity,unit_cost,is_active").eq("is_active",true).order("name"),
   window.zaelSupabase.from("inventory_movements").select("id,inventory_item_id,movement_type,quantity,reason,created_at").order("created_at",{ascending:false}).limit(20)
  ]);
  if(itemsResult.error){host.innerHTML="<p class='fine'>Não foi possível carregar o estoque.</p>";return}
  const items=itemsResult.data||[];
  $("#movementItem").innerHTML=items.map(i=>'<option value="'+i.id+'">'+esc(i.name)+' ('+esc(i.unit)+')</option>').join("")||'<option value="">Cadastre um ingrediente primeiro</option>';
+ $("#recipeIngredient").innerHTML=items.map(i=>'<option value="'+i.id+'">'+esc(i.name)+' ('+esc(i.unit)+')</option>').join("");
+ $("#recipeProduct").innerHTML=data.filter(p=>p.active).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
+ const recipeRows=recipesResult.data||[];
+ host.innerHTML+='<h3>Fichas técnicas</h3>'+(recipeRows.map(r=>{const product=data.find(p=>p.id===r.product_id),ingredient=items.find(i=>i.id===r.inventory_item_id);return '<div class="rowitem"><span><b>'+esc(product?.name||"Produto")+'</b><small>'+esc(ingredient?.name||"Ingrediente")+' · '+Number(r.quantity_required).toLocaleString("pt-BR")+' '+esc(ingredient?.unit||"")+' por unidade</small></span><button class="smallbtn" data-recipe-delete="'+r.product_id+'|'+r.inventory_item_id+'">Remover</button></div>'}).join("")||'<p class="fine">Nenhuma ficha técnica cadastrada. Sem ficha técnica, o sistema não desconta ingredientes automaticamente.</p>');
+ host.querySelectorAll("[data-recipe-delete]").forEach(button=>button.onclick=async()=>{const [product_id,inventory_item_id]=button.dataset.recipeDelete.split("|");const {error}=await window.zaelSupabase.from("product_recipes").delete().eq("product_id",product_id).eq("inventory_item_id",inventory_item_id);if(error){$("#stockFeedback").textContent="Não foi possível remover o ingrediente da receita.";return}await loadStock()});
+ $("#recipeForm").onsubmit=async event=>{event.preventDefault();const payload={product_id:$("#recipeProduct").value,inventory_item_id:$("#recipeIngredient").value,quantity_required:Number($("#recipeQuantity").value)};const {error}=await window.zaelSupabase.from("product_recipes").upsert(payload,{onConflict:"product_id,inventory_item_id"});if(error){$("#stockFeedback").textContent="Não foi possível salvar a ficha técnica.";return}$("#recipeForm").reset();$("#stockFeedback").textContent="Ficha técnica atualizada. O consumo será descontado ao aceitar o pedido.";await loadStock()};
  const low=items.filter(i=>Number(i.quantity)<=Number(i.minimum_quantity));
  host.innerHTML='<h3>Ingredientes cadastrados ('+items.length+')</h3>'+(low.length?'<p class="stock-alert">Atenção: '+low.length+' ingrediente(s) no mínimo ou abaixo do mínimo.</p>':"")+(items.map(i=>'<div class="rowitem"><span><b>'+esc(i.name)+'</b><small>'+Number(i.quantity).toLocaleString("pt-BR")+' '+esc(i.unit)+' · mínimo '+Number(i.minimum_quantity).toLocaleString("pt-BR")+' · custo '+money(i.unit_cost)+'</small></span><span class="status">'+(Number(i.quantity)<=Number(i.minimum_quantity)?"Estoque baixo":"Normal")+'</span></div>').join("")||'<p class="fine">Nenhum ingrediente cadastrado.</p>');
  if(movesResult.data?.length){
@@ -264,4 +281,4 @@ $("#productForm").onsubmit=async e=>{
  if(result.error){alert("Não foi possível salvar o produto no banco. Confira os dados.");return}
  $("#modal").classList.add("hide");await window.zaelLoadProducts();
 };
-setupCheckout();loadCatalog();
+setupCheckout();loadStoreStatus();loadCatalog();
