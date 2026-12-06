@@ -31,3 +31,6 @@
  .pbody p{font-size:10px;min-height:52px}
  .pfoot{font-size:13px}
 }
+
+/* Autenticação do administrador Zael */
+.auth-dialog{max-width:440px}.auth-link{border:0;background:transparent;text-decoration:underline;padding:12px 0;cursor:pointer;font:inherit}.auth-dialog .fine{line-height:1.5}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
