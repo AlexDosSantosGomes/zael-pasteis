@@ -33,6 +33,8 @@ jobs:
         with:
           path: _site
   deploy:
+    environment:
+      name: zael-preview
     runs-on: ubuntu-latest
     needs: build
     steps:
