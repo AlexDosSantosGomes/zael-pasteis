@@ -139,7 +139,7 @@ begin
     nullif(btrim(p_payload->>'reference'), ''),
     v_subtotal, v_delivery_fee, 0, v_total,
     v_payment,
-    case when v_payment = 'cash' and coalesce(p_payload->>'change_for','') ~ '^[0-9]+(\\.[0-9]{1,2})?$'
+    case when v_payment = 'cash' and coalesce(p_payload->>'change_for','') ~ '^[0-9]+([.][0-9]{1,2})?$'
       then (p_payload->>'change_for')::numeric else null end,
     nullif(left(btrim(coalesce(p_payload->>'notes','')), 500), ''),
     'pending'
