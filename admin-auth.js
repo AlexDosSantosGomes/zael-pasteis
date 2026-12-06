@@ -58,7 +58,8 @@
     $("#admin").classList.remove("hide");
     $("#zaelAuthState").textContent = "Conectado: " + employee.full_name;
     $("#zaelSignOut").classList.remove("hide");
-    $(".notice").textContent = "Acesso autenticado. Os módulos operacionais ainda estão sendo conectados ao banco. Não utilize este painel para operar pedidos reais.";
+    $(".notice").textContent = "Catálogo conectado ao banco. O checkout e os pedidos ainda estão em demonstração; não utilize para receber pedidos reais.";
+    await window.zaelLoadProducts();
     window.scrollTo(0, 0);
   }
   $("#zaelSignOut").onclick = async () => {
