@@ -175,3 +175,64 @@ $$;
 
 revoke all on function public.zael_create_delivery_order(jsonb) from public, anon, authenticated;
 grant execute on function public.zael_create_delivery_order(jsonb) to service_role;
+
+
+-- Inventory movements are performed atomically and only by an active Zael admin.
+create or replace function public.zael_record_inventory_movement(
+  p_inventory_item_id uuid,
+  p_movement_type text,
+  p_quantity numeric,
+  p_reason text default null,
+  p_unit_cost numeric default null
+)
+returns numeric
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_item public.inventory_items%rowtype;
+  v_next numeric;
+begin
+  if not public.is_zael_admin() then
+    raise exception 'Acesso não autorizado.';
+  end if;
+  if p_movement_type not in ('entry', 'exit', 'waste', 'adjustment')
+     or p_quantity is null or p_quantity <= 0 then
+    raise exception 'Movimentação inválida.';
+  end if;
+
+  select * into v_item
+  from public.inventory_items
+  where id = p_inventory_item_id and is_active = true
+  for update;
+
+  if not found then raise exception 'Ingrediente não encontrado ou inativo.'; end if;
+
+  if p_movement_type = 'entry' then
+    v_next := v_item.quantity + p_quantity;
+  else
+    v_next := v_item.quantity - p_quantity;
+  end if;
+
+  if v_next < 0 then raise exception 'Estoque insuficiente para essa saída.'; end if;
+
+  update public.inventory_items
+  set quantity = v_next,
+      unit_cost = coalesce(p_unit_cost, unit_cost),
+      updated_at = now()
+  where id = p_inventory_item_id;
+
+  insert into public.inventory_movements (
+    inventory_item_id, movement_type, quantity, unit_cost, reason
+  ) values (
+    p_inventory_item_id, p_movement_type, p_quantity,
+    coalesce(p_unit_cost, v_item.unit_cost), nullif(left(btrim(coalesce(p_reason,'')),250),'')
+  );
+
+  return v_next;
+end;
+$$;
+
+revoke all on function public.zael_record_inventory_movement(uuid,text,numeric,text,numeric) from public, anon;
+grant execute on function public.zael_record_inventory_movement(uuid,text,numeric,text,numeric) to authenticated;
