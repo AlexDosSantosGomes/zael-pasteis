@@ -14,7 +14,8 @@ function renderShop(){
  const cats=["Todos",...new Set(data.filter(p=>p.active).map(p=>p.cat))];
  $("#cats").innerHTML=cats.map(c=>`<button class="cat ${category===c?"active":""}" data-cat="${c}">${c}</button>`).join("");
  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderShop()});
- const visible=data.filter(p=>p.active&&(category==="Todos"||p.cat===category)&&(`${p.name} ${p.desc}`.toLowerCase().includes(searchTerm)));\n $("#menuResult").textContent=`${visible.length} ${visible.length===1?"produto encontrado":"produtos encontrados"}`;
+ const visible=data.filter(p=>p.active&&(category==="Todos"||p.cat===category)&&(`${p.name} ${p.desc}`.toLowerCase().includes(searchTerm)));
+ $("#menuResult").textContent=`${visible.length} ${visible.length===1?"produto encontrado":"produtos encontrados"}`;
  $("#items").innerHTML=visible.map(p=>`<article class="product"><div class="photo">${p.emoji||"🥟"}</div><div class="pbody"><h3>${esc(p.name)}</h3><p>${esc(p.desc||"")}</p><div class="pfoot">${money(p.price)}<button class="add" data-add="${p.id}">+</button></div></div></article>`).join("")||"<p>Nenhum produto disponível nesta categoria.</p>";
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
