@@ -27,7 +27,7 @@ Sistema independente de pedidos e gestão para uma pastelaria com operação exc
 - Configurações de loja, taxa de entrega, pedido mínimo, telefone/WhatsApp e controle de abertura.
 
 ## Backend já preparado e ativado no Supabase
-- Migrations 001 a 006 aplicadas no projeto Zael.
+- Migrations 001 a 007 aplicadas no projeto Zael.
 - RPC segura para criar pedidos; apenas a Edge Function com credencial de servidor pode executá-la.
 - Edge Function `create-delivery-order` implantada.
 - Edge Function `invite-employee` implantada; valida sessão e papel de administrador.
