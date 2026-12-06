@@ -26,6 +26,8 @@ Deno.serve(async (req: Request) => {
   if (origin && !cors["Access-Control-Allow-Origin"]) return response({ error: "Origem não autorizada." }, 403, cors);
 
   try {
+    const length = Number(req.headers.get("content-length") ?? "0");
+    if (length > 8192) return response({ error: "Dados muito grandes." }, 413, cors);
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return response({ error: "Faça login como administrador." }, 401, cors);
 
