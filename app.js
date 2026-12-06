@@ -1,4 +1,5 @@
 let data=[], categories=[], category="Todos", cart={}, tab="products", orders=[], nextOrder=1001, searchTerm="", storeOpen=false, storeSettings=null;
+window.zaelCurrentRole=null;
 const $=s=>document.querySelector(s);
 const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -138,10 +139,17 @@ async function loadOrders(){
  $("#salesTotal").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((sum,o)=>sum+Number(o.total||0),0));
  if(!orders.length){host.innerHTML="<p class='fine'>Nenhum pedido recebido ainda.</p>";return}
  const statuses={pending:"Novo",accepted:"Aceito",preparing:"Em preparo",out_for_delivery:"Saiu para entrega",delivered:"Entregue",cancelled:"Cancelado"};
- host.innerHTML=orders.map(o=>'<article class="order-card"><div class="order-head"><div><b>Pedido #'+esc(o.order_number)+'</b><small>'+new Date(o.created_at).toLocaleString("pt-BR")+' · '+esc(o.customer_name)+'</small><small>'+esc(o.customer_phone)+'</small></div><strong>'+money(o.total)+'</strong></div><div class="order-info">'+(o.order_items||[]).map(i=>'<div><span>'+esc(i.quantity)+' × '+esc(i.product_name)+'</span><b>'+money(i.line_total)+'</b></div>').join("")+'<p>Entrega: '+money(o.delivery_fee)+' · '+esc(({cash:"Dinheiro",pix:"Pix",card:"Cartão"})[o.payment_method]||o.payment_method)+'</p><small>Endereço: '+esc([o.delivery_street,o.delivery_number,o.delivery_complement,o.delivery_neighborhood,o.delivery_city,o.delivery_state].filter(Boolean).join(", "))+'</small>'+(o.delivery_reference?'<small>Referência: '+esc(o.delivery_reference)+'</small>':"")+(o.notes?'<small>Obs.: '+esc(o.notes)+'</small>':"")+(o.change_for?'<small>Troco para: '+money(o.change_for)+'</small>':"")+'</div><div class="rowitem order-actions"><button class="smallbtn" data-print-order="'+o.id+'">Imprimir comanda</button><span class="status">'+esc(statuses[o.status]||o.status)+'</span><select data-order-status="'+o.id+'" aria-label="Status do pedido"><option value="pending" '+(o.status==="pending"?"selected":"")+'>Novo</option><option value="accepted" '+(o.status==="accepted"?"selected":"")+'>Aceito</option><option value="preparing" '+(o.status==="preparing"?"selected":"")+'>Em preparo</option><option value="out_for_delivery" '+(o.status==="out_for_delivery"?"selected":"")+'>Saiu para entrega</option><option value="delivered" '+(o.status==="delivered"?"selected":"")+'>Entregue</option><option value="cancelled" '+(o.status==="cancelled"?"selected":"")+'>Cancelar</option></select></div></article>').join("");
+ const statusOptions=(o)=>{
+  const role=window.zaelCurrentRole;
+  const allowed=role==="courier"?(o.status==="out_for_delivery"?["delivered"]:[]):role==="admin"?["pending","accepted","preparing","out_for_delivery","delivered","cancelled"]:o.status==="pending"?["accepted","cancelled"]:o.status==="accepted"?["preparing","cancelled"]:o.status==="preparing"?["out_for_delivery","cancelled"]:[];
+  if(!allowed.includes(o.status))allowed.unshift(o.status);
+  return allowed.map(status=>'<option value="'+status+'" '+(o.status===status?"selected":"")+'>'+esc(statuses[status]||status)+'</option>').join("");
+ };
+
+ host.innerHTML=orders.map(o=>'<article class="order-card"><div class="order-head"><div><b>Pedido #'+esc(o.order_number)+'</b><small>'+new Date(o.created_at).toLocaleString("pt-BR")+' · '+esc(o.customer_name)+'</small><small>'+esc(o.customer_phone)+'</small></div><strong>'+money(o.total)+'</strong></div><div class="order-info">'+(o.order_items||[]).map(i=>'<div><span>'+esc(i.quantity)+' × '+esc(i.product_name)+'</span><b>'+money(i.line_total)+'</b></div>').join("")+'<p>Entrega: '+money(o.delivery_fee)+' · '+esc(({cash:"Dinheiro",pix:"Pix",card:"Cartão"})[o.payment_method]||o.payment_method)+'</p><small>Endereço: '+esc([o.delivery_street,o.delivery_number,o.delivery_complement,o.delivery_neighborhood,o.delivery_city,o.delivery_state].filter(Boolean).join(", "))+'</small>'+(o.delivery_reference?'<small>Referência: '+esc(o.delivery_reference)+'</small>':"")+(o.notes?'<small>Obs.: '+esc(o.notes)+'</small>':"")+(o.change_for?'<small>Troco para: '+money(o.change_for)+'</small>':"")+'</div><div class="rowitem order-actions"><button class="smallbtn" data-print-order="'+o.id+'">Imprimir comanda</button><span class="status">'+esc(statuses[o.status]||o.status)+'</span>'<select data-order-status="'+o.id+'" aria-label="Status do pedido">'+statusOptions(o)+'</select>'</div></article>').join("");
  host.querySelectorAll("[data-print-order]").forEach(button=>button.onclick=()=>printOrder(button.dataset.printOrder));
  host.querySelectorAll("[data-order-status]").forEach(select=>select.onchange=async()=>{
-  const {error}=await window.zaelSupabase.from("orders").update({status:select.value}).eq("id",select.dataset.orderStatus);
+  const {error}=await window.zaelSupabase.rpc("zael_update_order_status",{p_order_id:select.dataset.orderStatus,p_status:select.value});
   if(error){alert("Não foi possível atualizar o status.");await loadOrders();return}
   await loadOrders();
  });
@@ -152,6 +160,14 @@ window.zaelStartOrderRealtime=function(){
  orderRealtimeChannel=window.zaelSupabase.channel("zael-admin-orders")
   .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{if(tab==="orders")loadOrders()})
   .subscribe();
+};
+window.zaelConfigureAccess=function(role){
+ window.zaelCurrentRole=role;
+ const admin=role==="admin";
+ document.querySelectorAll("#tabs [data-tab]").forEach(button=>button.classList.toggle("hide",!admin&&button.dataset.tab!=="orders"));
+ $("#admin .stats").classList.toggle("hide",!admin);
+ tab=admin?"products":"orders";
+ renderPanel();
 };
 function renderPanel(){
  $("#prodCount").textContent=data.length;$("#ordersCount").textContent=orders.length;$("#salesTotal").textContent=money(orders.reduce((s,o)=>s+o.total,0));
@@ -174,7 +190,7 @@ function renderPanel(){
   $("#refreshFinance").onclick=loadFinance;
   loadFinance();
  }else if(tab==="employees"){
-  p.innerHTML='<div class="paneltop"><div><label>ACESSOS</label><h2>Equipe</h2></div><button class="smallbtn" id="refreshEmployees">Atualizar</button></div><form id="inviteEmployeeForm" class="mini-form"><b>Convidar funcionário</b><label>Nome completo<input id="employeeName" required maxlength="100"></label><label>E-mail<input id="employeeEmail" type="email" required maxlength="254"></label><label>Telefone<input id="employeePhone" maxlength="24"></label><label>Função<select id="employeeRole"><option value="attendant">Atendimento</option><option value="courier">Entregador</option><option value="manager">Gerente</option></select></label><button class="blackbtn" type="submit">Enviar convite por e-mail</button></form><div id="employeeList"><p class="fine">Carregando equipe...</p></div><p id="employeeFeedback" class="fine" role="status"></p>';
+  p.innerHTML='<div class="paneltop"><div><label>ACESSOS</label><h2>Equipe</h2></div><button class="smallbtn" id="refreshEmployees">Atualizar</button></div><form id="inviteEmployeeForm" class="mini-form"><b>Convidar funcionário</b><label>Nome completo<input id="employeeName" required maxlength="100"></label><label>E-mail<input id="employeeEmail" type="email" required maxlength="254"></label><label>Telefone<input id="employeePhone" maxlength="24"></label><label>Função<select id="employeeRole"><option value="attendant">Atendimento</option><option value="courier">Entregador</option></select></label><button class="blackbtn" type="submit">Enviar convite por e-mail</button></form><div id="employeeList"><p class="fine">Carregando equipe...</p></div><p id="employeeFeedback" class="fine" role="status"></p>';
   $("#refreshEmployees").onclick=loadEmployees;
   loadEmployees();
  }else{
