@@ -148,3 +148,7 @@ drop trigger if exists zael_delivered_sale_trigger on public.orders;
 create trigger zael_delivered_sale_trigger
 after update of status on public.orders
 for each row execute function public.zael_record_delivered_sale();
+
+create unique index if not exists cash_entries_one_sale_per_order_idx
+on public.cash_entries(order_id)
+where entry_type = 'sale' and order_id is not null;
