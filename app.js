@@ -150,7 +150,7 @@ async function loadOrders(){
  host.querySelectorAll("[data-print-order]").forEach(button=>button.onclick=()=>printOrder(button.dataset.printOrder));
  host.querySelectorAll("[data-order-status]").forEach(select=>select.onchange=async()=>{
   const {error}=await window.zaelSupabase.rpc("zael_update_order_status",{p_order_id:select.dataset.orderStatus,p_status:select.value});
-  if(error){alert("Não foi possível atualizar o status.");await loadOrders();return}
+  if(error){alert(error.message||"Não foi possível atualizar o status.");await loadOrders();return}
   await loadOrders();
  });
 }
