@@ -47,21 +47,20 @@ function qty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updat
 function setupCheckout(){
  const form=$("#checkout");
  const labels=form.querySelectorAll("label");
- labels[0].innerHTML='Receber por<select id="orderType"><option value="Entrega">Entrega</option><option value="Retirada">Retirada</option></select>';
+ labels[0].innerHTML='Modalidade<input value="Entrega" readonly aria-readonly="true">';
  labels[1].innerHTML='Seu nome<input id="customerName" required placeholder="Digite seu nome">';
  labels[2].innerHTML='Observação<input id="orderNotes" placeholder="Alguma orientação?">';
  const address=document.createElement("label");address.id="addressLabel";address.innerHTML='Endereço de entrega<input id="customerAddress" placeholder="Rua, número e bairro">';
  const payment=document.createElement("label");payment.innerHTML='Forma de pagamento<select id="paymentMethod"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>';
  const phone=document.createElement("label");phone.innerHTML='Telefone para contato<input id="customerPhone" inputmode="tel" placeholder="(00) 00000-0000">';
  form.insertBefore(address,labels[1]);form.insertBefore(phone,labels[1]);form.insertBefore(payment,form.querySelector("button"));
- $("#orderType").onchange=()=>{const delivery=$("#orderType").value==="Entrega";$("#addressLabel").classList.toggle("hide",!delivery);$("#customerAddress").required=delivery};
- $("#orderType").dispatchEvent(new Event("change"));
+ $("#addressLabel").classList.remove("hide");$("#customerAddress").required=true;
 }
 $("#menuSearch").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderShop()};
 $("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
 $("#checkout").onsubmit=e=>{
  e.preventDefault();const total=cartTotal();if(!total.q){alert("Adicione pelo menos um produto ao pedido.");return}
- const type=$("#orderType").value,address=$("#customerAddress").value.trim();
+ const type="Entrega",address=$("#customerAddress").value.trim();
  if(type==="Entrega"&&!address){alert("Informe o endereço para entrega.");return}
  const order={id:nextOrder++,name:$("#customerName").value.trim(),phone:$("#customerPhone").value.trim(),type,address,payment:$("#paymentMethod").value,notes:$("#orderNotes").value.trim(),items:Object.entries(cart).map(([id,q])=>{const p=data.find(x=>x.id==id);return{name:p.name,quantity:q,price:p.price}}),total:total.t,status:"Novo",createdAt:new Date().toLocaleString("pt-BR")};
  orders.unshift(order);saveDemoState();cart={};updateCart();$("#cartModal").classList.add("hide");
