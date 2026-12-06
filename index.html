@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111">
+<title>Zael Pastéis</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="#"><i>Z</i><span><b>ZAEL</b><small>PASTÉIS</small></span></a><button id="adminOpen" class="ghost">Área administrativa ↗</button></header>
+<main id="shop">
+<section class="hero"><div><label>PASTEL FEITO NA HORA</label><h1>Uma mordida<br>e <em>felicidade.</em></h1><p>Massa crocante, recheio caprichado e sabor de verdade.</p><a href="#menu" class="blackbtn">Peça agora <b>↓</b></a></div><div class="hero-visual"><div class="circle"></div><span>🥟</span><b>FEITO<br>NA HORA</b></div></section>
+<section class="benefits"><div>⌂ <span><b>Entrega</b><small>Receba em casa</small></span></div><div>▣ <span><b>Retirada</b><small>Busque no balcão</small></span></div><div>✳ <span><b>Preparado na hora</b><small>Mais sabor em cada pedido</small></span></div></section>
+<section id="menu" class="menu"><header class="sectiontitle"><div><label>ESCOLHA SEU SABOR</label><h2>Nosso cardápio</h2></div><small>Seu próximo favorito está aqui.</small></header><nav id="cats"></nav><div id="items" class="products"></div></section>
+</main>
+<div id="cartDock" class="cartdock hide"><div>🛍 <span><b id="qty">0 itens</b><small id="sum">R$ 0,00</small></span></div><button id="cartOpen" class="blackbtn">Ver pedido →</button></div>
+<main id="admin" class="admin hide">
+<header class="adminheader"><div><label>GESTÃO DA PASTELARIA</label><h1>Painel Zael</h1></div><button id="shopBack" class="ghost">← Voltar ao cardápio</button></header>
+<section class="stats"><article><small>Pedidos de demonstração</small><b>08</b><span>Exemplo visual</span></article><article><small>Vendas ilustrativas</small><b>R$ 286,00</b><span>Não são vendas reais</span></article><article><small>Produtos cadastrados</small><b id="prodCount">9</b><span>Dados neste navegador</span></article></section>
+<nav class="tabs" id="tabs"><button class="selected" data-tab="products">Produtos</button><button data-tab="orders">Pedidos</button><button data-tab="stock">Estoque</button><button data-tab="cash">Financeiro</button><button data-tab="settings">Configurações</button></nav>
+<section id="panel" class="panel"></section>
+<p class="notice">Prévia em desenvolvimento. Os dados são demonstrativos e ficam apenas nesta sessão do navegador. Ainda não existe conexão com banco, autenticação ou impressão real.</p>
+</main>
+<div id="modal" class="shade hide"><section class="dialog"><button id="modalClose" class="x">×</button><label>CADASTRO DE PRODUTO</label><h2 id="formTitle">Novo produto</h2><form id="productForm"><input type="hidden" id="pid"><label>Nome do produto<input id="pname" required placeholder="Ex.: Pastel de carne"></label><label>Categoria<select id="pcat"><option>Pastéis</option><option>Porções</option><option>Bebidas</option><option>Doces</option></select></label><label>Descrição<input id="pdesc" placeholder="Descrição curta"></label><label>Preço (R$)<input id="pprice" type="number" min="0" step=".01" required placeholder="12,00"></label><label>Ícone ilustrativo<input id="pemoji" maxlength="4" placeholder="🥟"></label><button class="blackbtn full" type="submit">Salvar produto</button></form></section></div>
+<div id="cartModal" class="shade hide"><section class="dialog"><button id="cartClose" class="x">×</button><label>SEU PEDIDO</label><h2>Carrinho</h2><div id="cartLines"></div><div class="total"><b>Total</b><strong id="cartSum">R$ 0,00</strong></div><form id="checkout"><label>Receber por<select><option>Entrega</option><option>Retirada</option></select></label><label>Seu nome<input required placeholder="Digite seu nome"></label><label>Observação<input placeholder="Alguma orientação?"></label><button class="blackbtn full">Continuar (demonstração)</button></form><p class="fine">Nenhum pedido será enviado nesta versão.</p></section></div>
+<script src="app.js"></script>
+</body></html>
