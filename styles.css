@@ -3,3 +3,31 @@
 @media(max-width:700px){.top{height:65px}.hero{grid-template-columns:1fr;padding:38px 21px 12px;min-height:0}.hero h1{font-size:49px}.hero-visual{height:205px}.hero-visual .circle{width:185px;height:185px}.hero-visual span{font-size:105px}.hero-visual b{right:13%;bottom:3px;width:69px;height:69px;font-size:8px}.benefits{margin:15px 14px 42px;padding:13px 8px;gap:5px}.benefits>div{justify-content:flex-start;gap:6px;font-size:15px}.benefits b{font-size:9px}.benefits small{font-size:8px}.menu{padding:0 16px}.sectiontitle h2{font-size:29px}.sectiontitle>small{display:none}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:120px;font-size:53px}.pbody{padding:11px}.pbody h3{font-size:14px}.pbody p{font-size:10px;min-height:43px}.pfoot{font-size:13px}.add{width:32px;height:32px}.cartdock{padding:11px 16px}.admin{padding:28px 16px}.adminheader{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.stats article{padding:14px}.stats b{font-size:23px}.panel{padding:14px}.rowitem{font-size:11px}.actions{flex-wrap:wrap}.paneltop{align-items:flex-start;flex-direction:column}}
 .order-card{border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}.order-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order-head small,.order-info small{display:block;color:#888;font-size:11px;margin-top:5px}.order-info{padding:12px 0;font-size:12px}.order-info>div{display:flex;justify-content:space-between;padding:5px 0}.order-info p{display:flex;justify-content:flex-end;margin:10px 0}.order-actions{align-items:center;justify-content:flex-end}.order-actions select{border:1px solid #ddd;border-radius:8px;padding:8px;background:#fff;font:inherit;font-size:11px;max-width:190px}
 @media print{body{padding:0}.top,.hero,.benefits,.menu,.cartdock,.admin,.shade{display:none!important}}
+
+/* Refinamento do cardápio Zael */
+.menu-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 0}
+.searchbox{display:flex;align-items:center;gap:10px;width:min(100%,390px);height:45px;padding:0 14px;border:1px solid #dededb;border-radius:12px;background:#fafaf9}
+.searchbox span{font-size:25px;color:#777;line-height:1}
+.searchbox input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#111}
+.menu-tools>small{font-size:11px;color:#888}
+.product{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;background:#fff}
+.product:hover{transform:translateY(-3px);border-color:#c8c8c4;box-shadow:0 12px 28px #0000000b}
+.photo{height:175px;background:radial-gradient(circle at 50% 42%,#fff 0,#f3f3f0 54%,#e8e8e4 100%);font-size:82px;position:relative;overflow:hidden}
+.photo:after{content:"";position:absolute;inset:auto 14% 12px;height:9px;border-radius:50%;background:#0000000c;filter:blur(5px)}
+.pbody{padding:17px}
+.pbody h3{min-height:40px;line-height:1.25}
+.pbody p{font-size:12px;line-height:1.5;min-height:54px}
+.pfoot{font-size:16px}
+.add{transition:transform .15s ease,background .15s ease}
+.add:active{transform:scale(.92)}
+@media(max-width:700px){
+ .menu-tools{align-items:flex-start;flex-direction:column;gap:8px}
+ .searchbox{width:100%;height:47px}
+ .menu-tools>small{font-size:10px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .photo{height:132px;font-size:58px}
+ .pbody{padding:12px}
+ .pbody h3{font-size:14px;min-height:36px}
+ .pbody p{font-size:10px;min-height:52px}
+ .pfoot{font-size:13px}
+}
