@@ -47,14 +47,14 @@ window.zaelLoadProducts=async function(){
  renderShop();renderPanel();
 };
 function cartTotal(){let q=0,t=0;Object.entries(cart).forEach(([id,n])=>{const p=data.find(x=>x.id===id);if(p){q+=n;t+=Number(p.price)*n}});return{q,t}}
-function updateCart(){const t=cartTotal();$("#cartDock").classList.toggle("hide",!t.q||!storeOpen);$("#qty").textContent=t.q+" "+(t.q===1?"item":"itens");$("#sum").textContent=money(t.t)}
+function updateCart(){const t=cartTotal();const fee=Number(storeSettings?.delivery_fee||0);$("#cartDock").classList.toggle("hide",!t.q||!storeOpen);$("#qty").textContent=t.q+" "+(t.q===1?"item":"itens");$("#sum").textContent=money(t.t+fee)}
 function openCart(){
  if(!storeOpen){alert("A loja está fechada no momento.");return}
  const entries=Object.entries(cart).filter(([,n])=>n>0);
  $("#cartLines").innerHTML=entries.length?entries.map(([id,n])=>{const p=data.find(x=>x.id===id);return '<div class="cartline"><span><b>'+esc(p.name)+'</b><br>'+money(p.price)+'</span><span><button data-minus="'+id+'">−</button> '+n+' <button data-plus="'+id+'">+</button></span></div>'}).join(""):"Seu carrinho está vazio.";
  document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>qty(b.dataset.minus,-1));
  document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>qty(b.dataset.plus,1));
- $("#cartSum").textContent=money(cartTotal().t);$("#cartModal").classList.remove("hide");
+ const subtotal=cartTotal().t,fee=Number(storeSettings?.delivery_fee||0),minimum=Number(storeSettings?.minimum_order||0);\n $("#cartSum").textContent=money(subtotal+fee);\n $("#cartDeliveryInfo").textContent="Produtos: "+money(subtotal)+" · Entrega: "+money(fee)+(minimum>0?" · Pedido mínimo: "+money(minimum):"");\n const submit=$("#checkout button[type=submit]");if(submit){submit.disabled=subtotal<minimum;submit.textContent=subtotal<minimum?"Adicione mais produtos":"Enviar pedido"}\n $("#cartModal").classList.remove("hide");
 }
 function qty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart();openCart()}
 function setupCheckout(){
