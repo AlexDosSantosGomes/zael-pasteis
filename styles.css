@@ -58,3 +58,38 @@
 .order-actions select{max-width:180px;min-height:38px;border:1px solid #ddd;border-radius:8px;padding:0 8px;background:white}
 .order-actions .smallbtn{white-space:nowrap}
 @media print{body *{visibility:hidden!important}#zael-print-root,#zael-print-root *{visibility:visible!important}#zael-print-root{position:absolute;inset:0;width:100%;padding:0 10px;font:12px monospace;color:#000}#zael-print-root h1,#zael-print-root h2{text-align:center}#zael-print-root .print-line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #777;padding:5px 0}}
+
+/* Identidade visual Zael Pastéis: vermelho, amarelo e branco */
+:root{--zael-red:#B5121B;--zael-yellow:#F5C400;--zael-white:#fff;--accent:var(--zael-red);--accent-soft:#fff6d6}
+.top{border-bottom-color:#f0d9a0}
+.logo{color:var(--zael-red)}
+.logo i{background:var(--zael-red);color:var(--zael-yellow)}
+.hero h1 em{color:var(--zael-red)}
+.hero label,.sectiontitle label,.admin label,.dialog>label{color:var(--zael-red)}
+.blackbtn{background:var(--zael-red);color:#fff}
+.blackbtn:hover,.add:hover{background:#930e16}
+.hero-visual .circle{background:#fff2bf}
+.hero-visual span{filter:none}
+.hero-visual b{background:var(--zael-yellow);color:var(--zael-red)}
+.benefits{background:#fff8df;border:1px solid #f4e2a3}
+.benefits>div{color:var(--zael-red)}
+.benefits small{color:#806d35}
+.cat.active{background:var(--zael-red);color:#fff;border-color:var(--zael-red)}
+.cat:hover{border-color:var(--zael-yellow);background:#fff9e5}
+.product:hover{border-color:#e8c94f}
+.photo{filter:none;background:radial-gradient(circle at 50% 42%,#fff 0,#fff8df 58%,#ffedb0 100%)}
+.add{background:var(--zael-red);color:#fff}
+.cartdock{border-top-color:#f0d98b}
+.cartdock .blackbtn{background:var(--zael-red)}
+.tabs button.selected{color:var(--zael-red);border-color:var(--zael-yellow)}
+.tabs button:hover{color:var(--zael-red)}
+.smallbtn.dark{background:var(--zael-red);border-color:var(--zael-red);color:#fff}
+.status{background:#fff1bd;color:#765600}
+.dialog .full{background:var(--zael-red)}
+.searchbox:focus-within{border-color:var(--zael-yellow);box-shadow:0 0 0 3px #f5c40030}
+.store-notice{border-color:#f0d98b;background:#fff9e5;color:#805b00}
+.store-notice.is-open{background:#fff8df;border-color:#e8c94f;color:#6c5200}
+.order-card{border-color:#f0dfaa}
+.order-actions select:focus,.dialog input:focus,.dialog select:focus{outline:2px solid #f5c400;outline-offset:1px}
+.panel h2,.panel h3{color:var(--zael-red)}
+@media print{#zael-print-root{color:#000}}
