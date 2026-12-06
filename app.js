@@ -54,7 +54,11 @@ function openCart(){
  $("#cartLines").innerHTML=entries.length?entries.map(([id,n])=>{const p=data.find(x=>x.id===id);return '<div class="cartline"><span><b>'+esc(p.name)+'</b><br>'+money(p.price)+'</span><span><button data-minus="'+id+'">−</button> '+n+' <button data-plus="'+id+'">+</button></span></div>'}).join(""):"Seu carrinho está vazio.";
  document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>qty(b.dataset.minus,-1));
  document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>qty(b.dataset.plus,1));
- const subtotal=cartTotal().t,fee=Number(storeSettings?.delivery_fee||0),minimum=Number(storeSettings?.minimum_order||0);\n $("#cartSum").textContent=money(subtotal+fee);\n $("#cartDeliveryInfo").textContent="Produtos: "+money(subtotal)+" · Entrega: "+money(fee)+(minimum>0?" · Pedido mínimo: "+money(minimum):"");\n const submit=$("#checkout button[type=submit]");if(submit){submit.disabled=subtotal<minimum;submit.textContent=subtotal<minimum?"Adicione mais produtos":"Enviar pedido"}\n $("#cartModal").classList.remove("hide");
+ const subtotal=cartTotal().t,fee=Number(storeSettings?.delivery_fee||0),minimum=Number(storeSettings?.minimum_order||0);
+ $("#cartSum").textContent=money(subtotal+fee);
+ $("#cartDeliveryInfo").textContent="Produtos: "+money(subtotal)+" · Entrega: "+money(fee)+(minimum>0?" · Pedido mínimo: "+money(minimum):"");
+ const submit=$("#checkout button[type=submit]");if(submit){submit.disabled=subtotal<minimum;submit.textContent=subtotal<minimum?"Adicione mais produtos":"Enviar pedido"}
+ $("#cartModal").classList.remove("hide");
 }
 function qty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart();openCart()}
 function setupCheckout(){
