@@ -34,3 +34,5 @@
 
 /* Autenticação do administrador Zael */
 .auth-dialog{max-width:440px}.auth-link{border:0;background:transparent;text-decoration:underline;padding:12px 0;cursor:pointer;font:inherit}.auth-dialog .fine{line-height:1.5}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
