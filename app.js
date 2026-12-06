@@ -57,7 +57,8 @@ function setupCheckout(){
  $("#orderType").onchange=()=>{const delivery=$("#orderType").value==="Entrega";$("#addressLabel").classList.toggle("hide",!delivery);$("#customerAddress").required=delivery};
  $("#orderType").dispatchEvent(new Event("change"));
 }
-$("#menuSearch").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderShop()};\n$("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
+$("#menuSearch").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();renderShop()};
+$("#cartOpen").onclick=openCart;$("#cartClose").onclick=()=>$("#cartModal").classList.add("hide");
 $("#checkout").onsubmit=e=>{
  e.preventDefault();const total=cartTotal();if(!total.q){alert("Adicione pelo menos um produto ao pedido.");return}
  const type=$("#orderType").value,address=$("#customerAddress").value.trim();
