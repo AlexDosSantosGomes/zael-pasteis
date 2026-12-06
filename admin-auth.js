@@ -8,7 +8,7 @@
     <section class="dialog auth-dialog">
       <button class="x" id="zaelAuthClose" aria-label="Fechar">×</button>
       <label>ÁREA RESTRITA</label><h2>Acesso administrativo</h2>
-      <p class="fine">Entre com o e-mail autorizado para administrar o Zael Pastéis.</p>
+      <p class="fine">Entre com o e-mail e a senha da sua conta Zael.</p>
       <form id="zaelAuthForm">
         <label>E-mail<input id="zaelEmail" type="email" autocomplete="email" required value="Alexabc220@gmail.com"></label>
         <label>Senha<input id="zaelPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
@@ -44,10 +44,13 @@
     if (!data.session) { message("Conta criada. Confira a caixa de entrada para confirmar o e-mail e depois faça login."); return; }
     await verifyAdmin(data.user);
   };
+  let verifyingUserId = null;
   async function verifyAdmin(user) {
+    if (verifyingUserId === user.id) return;
+    verifyingUserId = user.id;
     const { data: employee, error } = await client.from("employees")
       .select("full_name, role, is_active").eq("user_id", user.id).maybeSingle();
-    if (error || !employee || !employee.is_active || employee.role !== "admin") {
+    if (error || !employee || !employee.is_active) {
       await client.auth.signOut();
       message("Este usuário não possui permissão de administrador.");
       return;
@@ -56,7 +59,7 @@
     $("#shop").classList.add("hide");
     $("#cartDock").classList.add("hide");
     $("#admin").classList.remove("hide");
-    $("#zaelAuthState").textContent = "Conectado: " + employee.full_name;
+    const roleNames = { admin: "Administrador", attendant: "Atendimento", courier: "Entregador" };\n    $("#zaelAuthState").textContent = "Conectado: " + employee.full_name + " · " + (roleNames[employee.role] || employee.role);
     $("#zaelSignOut").classList.remove("hide");
     $(".notice").textContent = "Painel administrativo conectado ao banco do Zael. A loja permanece fechada até ser configurada e aberta pelo administrador.";
     await window.zaelLoadProducts();
@@ -68,7 +71,7 @@
     $("#admin").classList.add("hide");
     $("#shop").classList.remove("hide");
     $("#zaelSignOut").classList.add("hide");
-    $("#zaelAuthState").textContent = "";
+    $("#zaelAuthState").textContent = "";\n    window.zaelCurrentRole = null;
     window.scrollTo(0, 0);
   };
   client.auth.onAuthStateChange((event) => {
