@@ -1,8 +1,11 @@
 const data=[
-{id:1,name:"Pastel de Carne + Guaracamp",cat:"Pastéis",desc:"Pastel de carne acompanhado de Guaracamp.",price:26.60,emoji:"🥟",active:true},
-{id:2,name:"Pastel de Queijo Minas + Guaracamp",cat:"Pastéis",desc:"Pastel de queijo Minas acompanhado de Guaracamp.",price:19.00,emoji:"🧀",active:true},
-{id:3,name:"Pastel de Frango com Catupiry + Guaracamp",cat:"Pastéis",desc:"Pastel de frango com catupiry acompanhado de Guaracamp.",price:27.30,emoji:"🥟",active:true},
-{id:4,name:"Combo Pastel de Pizza + Coca-Cola 350 ml",cat:"Combos",desc:"Combo com pastel de pizza e Coca-Cola 350 ml.",price:35.00,emoji:"🍕",active:true}
+{id:1,name:"Pastel de Carne",cat:"Pastéis",desc:"Carne moída refogada com temperos.",price:20,emoji:"🥟",active:true},
+{id:2,name:"Pastel de Queijo",cat:"Pastéis",desc:"Queijo mussarela ou queijo prato derretido.",price:20,emoji:"🧀",active:true},
+{id:3,name:"Pastel de Pizza",cat:"Pastéis",desc:"Mussarela, tomate e orégano.",price:20,emoji:"🍕",active:true},
+{id:4,name:"Pastel de Frango",cat:"Pastéis",desc:"Frango desfiado temperado.",price:20,emoji:"🥟",active:true},
+{id:5,name:"Pastel de Bauru",cat:"Pastéis",desc:"Presunto, queijo, tomate e orégano.",price:20,emoji:"🥪",active:true},
+{id:6,name:"Pastel de Calabresa",cat:"Pastéis",desc:"Linguiça calabresa com cebola.",price:20,emoji:"🥟",active:true},
+{id:7,name:"Pastel de Palmito",cat:"Pastéis",desc:"Palmito picado refogado em molho cremoso.",price:20,emoji:"🥟",active:true}
 ];
 let category="Todos",cart={},tab="products",orders=[],nextOrder=1001;
 const $=s=>document.querySelector(s), money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
