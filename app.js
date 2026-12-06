@@ -11,7 +11,7 @@ let category="Todos",cart={},tab="products",orders=[],nextOrder=1001;
 const $=s=>document.querySelector(s), money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderShop(){
- const cats=["Todos","Pastéis","Porções","Bebidas","Doces"];
+ const cats=["Todos",...new Set(data.filter(p=>p.active).map(p=>p.cat))];
  $("#cats").innerHTML=cats.map(c=>`<button class="cat ${category===c?"active":""}" data-cat="${c}">${c}</button>`).join("");
  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderShop()});
  const visible=data.filter(p=>p.active&&(category==="Todos"||p.cat===category));
