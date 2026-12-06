@@ -56,7 +56,7 @@ $("#adminOpen").onclick=()=>{$("#shop").classList.add("hide");$("#cartDock").cla
 $("#shopBack").onclick=()=>{$("#admin").classList.add("hide");$("#shop").classList.remove("hide");updateCart();window.scrollTo(0,0)};
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("selected",x===b));renderPanel()};
 function renderPanel(){
- $("#prodCount").textContent=data.length;const p=$("#panel");
+ $("#prodCount").textContent=data.length;$("#ordersCount").textContent=orders.length;$("#salesTotal").textContent=money(orders.reduce((sum,o)=>sum+o.total,0));const p=$("#panel");
  if(tab==="products"){
   p.innerHTML=`<div class="paneltop"><div><label>CATÁLOGO</label><h2>Produtos</h2></div><button class="blackbtn" id="newProduct">+ Novo produto</button></div>`+data.map(x=>`<div class="rowitem"><span><b>${esc(x.name)}</b><small>${x.cat} · ${money(x.price)} · ${x.active?"Ativo":"Desativado"}</small></span><span class="actions"><button class="smallbtn" data-edit="${x.id}">Editar</button><button class="smallbtn" data-toggle="${x.id}">${x.active?"Desativar":"Ativar"}</button></span></div>`).join("");
   $("#newProduct").onclick=()=>editProduct();document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(Number(b.dataset.edit)));
