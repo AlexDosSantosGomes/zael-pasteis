@@ -1,6 +1,10 @@
 -- Public checkout is handled only by the server-side Edge Function.
 -- The browser must never receive a service-role key or write directly to orders.
 
+insert into public.store_settings (store_name, delivery_fee, minimum_order, is_open)
+select 'Zael Pastéis', 0, 0, false
+where not exists (select 1 from public.store_settings);
+
 create sequence if not exists public.zael_order_number_seq start with 1001;
 
 alter table public.orders
@@ -65,9 +69,10 @@ begin
     raise exception 'Forma de pagamento inválida.';
   end if;
 
-  if jsonb_typeof(p_payload->'items') <> 'array'
-     or jsonb_array_length(p_payload->'items') < 1
-     or jsonb_array_length(p_payload->'items') > 30 then
+  if coalesce(jsonb_typeof(p_payload->'items'), '') <> 'array' then
+    raise exception 'Carrinho inválido.';
+  end if;
+  if jsonb_array_length(p_payload->'items') < 1 or jsonb_array_length(p_payload->'items') > 30 then
     raise exception 'Carrinho inválido.';
   end if;
 
