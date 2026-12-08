@@ -116,3 +116,41 @@
 .hero-brand b{font:700 36px/.95 'Space Grotesk';letter-spacing:2px}
 .hero-brand small{font:800 14px/1.2 'DM Sans';letter-spacing:5px;margin-top:8px;color:var(--zael-yellow)}
 @media(max-width:700px){.hero-centered{min-height:265px;padding:34px 18px 45px}.hero-centered:before{height:76%;border-radius:30px 30px 0 0}.hero-brand{width:154px;height:154px;border-width:7px;outline-offset:-14px}.hero-brand b{font-size:31px}.hero-brand small{font-size:12px;letter-spacing:4px}}
+
+
+/* Faixa de informações compacta e ações junto ao emblema */
+.hero-centered{position:relative}
+.hero-brand-row{position:relative;z-index:2;width:min(100%,760px);display:flex;align-items:center;justify-content:center}
+.hero-quick-actions{position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%);display:flex;gap:7px}
+.quick-action{width:36px;height:36px;border:1px solid #ffffff80;border-radius:50%;background:#ffffff20;color:#fff;display:grid;place-items:center;font-size:18px;cursor:pointer;backdrop-filter:blur(6px);transition:background .15s,transform .15s}
+.quick-action:hover{background:#ffffff38;transform:scale(1.05)}
+.benefits{grid-template-columns:repeat(3,minmax(0,1fr));padding:17px 14px}
+.benefits>div{min-height:32px;text-align:center}
+.benefits b{font-size:13px;letter-spacing:.2px}
+@media(max-width:700px){
+ .hero-brand-row{width:100%;justify-content:center}
+ .hero-quick-actions{left:auto;right:0;top:50%;gap:5px}
+ .quick-action{width:32px;height:32px;font-size:16px}
+ .benefits{grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 12px 34px;padding:13px 5px;gap:2px}
+ .benefits>div{justify-content:center}
+ .benefits b{font-size:10px;white-space:nowrap}
+}
+@media(max-width:370px){.hero-quick-actions{right:-7px}.quick-action{width:29px;height:29px}.benefits b{font-size:9px}}
+
+/* Tema escuro do cardápio (preferência salva apenas neste dispositivo) */
+body.dark-theme{background:#171717;color:#f4f4f4;--ink:#f4f4f4;--muted:#aaa;--line:#383838;--soft:#242424}
+body.dark-theme .top,body.dark-theme .cartdock,body.dark-theme .cat,body.dark-theme .product,body.dark-theme .searchbox,body.dark-theme .dialog,body.dark-theme .tabs button,body.dark-theme .smallbtn,body.dark-theme .order-actions select{background:#222;color:#f4f4f4;border-color:#3b3b3b}
+body.dark-theme .logo,body.dark-theme .pbody h3,body.dark-theme .sectiontitle h2{color:#fff}
+body.dark-theme .benefits{background:#292516;border-color:#5a4b18}
+body.dark-theme .benefits>div{color:#f5d65a}
+body.dark-theme .benefits small,body.dark-theme .sectiontitle>small,body.dark-theme .pbody p,body.dark-theme .menu-tools>small{color:#aaa}
+body.dark-theme .photo{background:radial-gradient(circle at 50% 42%,#353535 0,#292929 58%,#222 100%)}
+body.dark-theme .cat.active,body.dark-theme .blackbtn,body.dark-theme .add{background:var(--zael-red);color:#fff}
+body.dark-theme .searchbox input,body.dark-theme .dialog input,body.dark-theme .dialog select,body.dark-theme .settings-form input,body.dark-theme .mini-form input,body.dark-theme .mini-form select{background:#1b1b1b;color:#f4f4f4;border-color:#444}
+body.dark-theme .stats article,body.dark-theme .panel,body.dark-theme .order-card,body.dark-theme .mini-form{background:#202020;border-color:#3b3b3b}
+body.dark-theme .tabs{border-color:#383838}
+body.dark-theme .store-notice{background:#302a17;border-color:#66531b;color:#f5d65a}
+body.dark-theme .store-notice.is-open{background:#1e3024;border-color:#315d3d;color:#a8e2b7}
+body.dark-theme .status{background:#4b3d16;color:#ffe58a}
+body.dark-theme .ghost{background:#222;color:#fff;border-color:#444}
+body.dark-theme .quick-action{background:#ffffff20;color:#fff;border-color:#ffffff80}
