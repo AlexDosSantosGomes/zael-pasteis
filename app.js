@@ -3,6 +3,26 @@ window.zaelCurrentRole=null;
 const $=s=>document.querySelector(s);
 const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// Ações visuais locais: não consultam nem gravam dados no Supabase.
+function applyTheme(theme){
+ document.body.classList.toggle("dark-theme",theme==="dark");
+ const button=$("#themeToggle");
+ if(button){button.setAttribute("aria-label",theme==="dark"?"Ativar modo claro":"Ativar modo escuro");button.title=theme==="dark"?"Ativar modo claro":"Ativar modo escuro";button.querySelector("span").textContent=theme==="dark"?"☀":"◐"}
+}
+try{applyTheme(localStorage.getItem("zael-theme")||"light")}catch{applyTheme("light")}
+$("#themeToggle").onclick=()=>{
+ const next=document.body.classList.contains("dark-theme")?"light":"dark";
+ applyTheme(next);
+ try{localStorage.setItem("zael-theme",next)}catch{}
+};
+$("#shareProfile").onclick=async()=>{
+ const shareData={title:"Zael Pastéis",text:"Confira o cardápio da Zael Pastéis:",url:window.location.href};
+ try{
+  if(navigator.share) await navigator.share(shareData);
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(window.location.href);alert("Link do cardápio copiado!")}
+  else window.prompt("Copie o link do cardápio:",window.location.href);
+ }catch(error){if(error?.name!=="AbortError")alert("Não foi possível compartilhar agora.")}
+};
 function renderShop(){
  const cats=["Todos"].concat(categories.filter(c=>c.is_active).map(c=>c.name));
  $("#cats").innerHTML=cats.map(c=>'<button class="cat '+(category===c?"active":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");
