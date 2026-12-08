@@ -1,64 +1,61 @@
-# Zael Pastéis — sistema em desenvolvimento
+# Zael Pastéis
 
-Projeto independente para operação de uma pastelaria, com identidade visual preto e branco. O Sabor do Chef é usado apenas como referência de experiência e funcionalidades; nenhum código, banco ou configuração dele deve ser conectado ao Zael sem decisão explícita.
+Sistema independente de pedidos e gestão para uma pastelaria com operação exclusivamente de delivery.
 
-## Módulos planejados
+## Projeto e ambiente
+- Repositório: `AlexDosSantosGomes/zael-pasteis`
+- Branch de desenvolvimento: `develop/zael-delivery-foundation`
+- Supabase exclusivo: `yjvpzifbcejqwlikmykq`
+- O banco e as credenciais não são compartilhados com o Sabor do Chef.
+- A loja está fechada por padrão (`is_open = false`).
+- O catálogo ainda não tem produtos reais cadastrados.
 
-1. **Cardápio público:** categorias, fotos, sabores, adicionais, carrinho e checkout.
-2. **Pedidos:** entrega, retirada e salão; fila de pedidos, status, observações e histórico.
-3. **Impressão:** comandas formatadas e integração futura com impressora térmica.
-4. **Produtos:** cadastro, preço, disponibilidade, categorias e adicionais.
-5. **Funcionários e acessos:** administrador, atendimento/caixa e produção, com permissões distintas.
-6. **Estoque:** ingredientes, fichas técnicas, entradas, saídas, baixa por venda, alertas e desperdícios.
-7. **Financeiro:** fechamento de caixa, formas de pagamento, totais por modalidade e relatórios.
-8. **Configurações:** dados da loja, horários, entrega, pagamento e preferências operacionais.
+## Recursos implementados
+- Cardápio público responsivo com categorias, busca, produtos, preços e fotos.
+- Painel administrativo protegido por Supabase Auth.
+- Cadastro, edição e ativação/desativação de produtos.
+- Checkout de delivery com nome, telefone, endereço, pagamento, troco e observações.
+- Validação server-side dos produtos, disponibilidade, taxa e pedido mínimo.
+- Limite básico de pedidos repetidos por telefone e campo honeypot.
+- Painel de pedidos com atualização em tempo real (sem polling).
+- Fluxo de status: novo, aceito, em preparo, saiu para entrega, entregue e cancelado.
+- Acesso de equipe por função: atendimento e entregador; entregador pode concluir entregas, atendimento conduz o preparo.
+- Impressão de comanda pelo navegador.
+- Cadastro de ingredientes, entradas, saídas, desperdício e alertas de estoque mínimo.
+- Fichas técnicas e baixa automática de ingredientes ao aceitar pedidos; estorno em cancelamentos antes da entrega.
+- Financeiro com vendas, despesas, abertura/fechamento de caixa e lançamentos automáticos quando existe caixa aberto.
+- Configurações de loja, taxa de entrega, pedido mínimo, telefone/WhatsApp e controle de abertura.
 
-## O que já está implementado no protótipo
+## Backend já preparado e ativado no Supabase
+- Migrations 001 a 007 aplicadas no projeto Zael.
+- RPC segura para criar pedidos; apenas a Edge Function com credencial de servidor pode executá-la.
+- Edge Function `create-delivery-order` implantada.
+- Edge Function `invite-employee` implantada; valida sessão e papel de administrador.
+- RLS habilitado nas tabelas operacionais.
+- Realtime habilitado para a tabela de pedidos.
+- A função pública de status expõe apenas nome da loja, abertura, mensagem, taxa e mínimo.
+- A chave de serviço nunca deve ser colocada no navegador.
 
-- Cardápio responsivo em preto e branco.
-- Sete sabores iniciais cadastrados a R$ 20,00, conforme lista enviada.
-- Busca por nome e descrição e categorias dinâmicas.
-- Carrinho com alteração de quantidades e cálculo do total.
-- Checkout demonstrativo com entrega/retirada, dados do cliente e forma de pagamento.
-- Painel demonstrativo de produtos, pedidos, estoque, financeiro e configurações.
-- Alteração de status dos pedidos e prévia de comanda para impressão.
-- Persistência local no navegador (localStorage) para produtos, pedidos e status, no mesmo dispositivo e navegador.
+## Publicação
+- Workflow de GitHub Pages criado para a branch de desenvolvimento.
+- Endereço esperado do preview sem domínio próprio: `https://alexdossantosgomes.github.io/zael-pasteis/`.
+- O build do site já conclui, mas o deploy está bloqueado pela regra de ambiente do GitHub que permite somente a branch `main`.
+- Para liberar o preview, em Settings → Environments → `zael-preview`, permitir a branch `develop/zael-delivery-foundation` (ou todas as branches) em Deployment branches and tags. Depois disso, reexecutar o workflow.
+- A URL só deve ser considerada disponível depois que o workflow do GitHub Pages concluir com sucesso.
+- A loja continua fechada; não pode receber pedidos enquanto estiver assim.
+- Não foi feito merge em `main`.
 
-## Limitações atuais — não usar para vendas reais
+## Pendências antes de operar
+1. Confirmar que o preview do GitHub Pages concluiu e testar em celular e computador.
+2. Criar a conta inicial do administrador usando o e-mail autorizado e definir a própria senha.
+3. Cadastrar produtos, preços, fotos e associá-los às categorias.
+4. Confirmar telefone/WhatsApp, taxa, pedido mínimo, horário e área atendida.
+5. Cadastrar ingredientes e fichas técnicas para ativar a baixa automática de estoque.
+6. Concluir testes de pedidos, impressão, caixa, equipe e cancelamento.
+7. Configurar a impressora física e validar o modelo disponível.
+8. Abrir a loja somente quando o responsável decidir começar a receber pedidos.
 
-- A persistência atual é somente local no navegador. Não sincroniza celulares, computadores ou funcionários.
-- Não existe banco de dados conectado, autenticação real ou controle seguro de permissões.
-- Pedidos não são enviados para a loja nem recebidos em tempo real.
-- Estoque e financeiro ainda são demonstrativos; não há baixa real por ingrediente nem fechamento contábil confiável.
-- A impressão abre a caixa de impressão do navegador; não é integração direta com impressora térmica.
-- Os ícones dos produtos são ilustrativos; faltam fotos reais, preços e confirmações finais do cardápio.
-- O site não foi publicado e não deve ser usado para receber pedidos reais.
-
-## Plano de desenvolvimento
-
-### Etapa A — estrutura e experiência
-- Consolidar navegação pública e painel.
-- Finalizar fluxo de carrinho e checkout.
-- Refinar telas de pedidos, produtos, caixa e estoque.
-
-### Etapa B — regras da operação
-- Confirmar entrega, retirada e eventual salão.
-- Definir status, impressão, horários, taxas, pagamentos e perfis de funcionários.
-- Cadastrar produtos, adicionais, ingredientes e fichas técnicas reais.
-
-### Etapa C — infraestrutura independente
-- Conectar ao projeto Supabase da segunda conta, somente com autorização explícita.
-- Criar tabelas, autenticação, permissões e políticas RLS.
-- Substituir armazenamento local por dados persistentes e sincronizados.
-- Implementar atualizações em tempo real sem consultas de polling desnecessárias.
-
-### Etapa D — operação e validação
-- Integrar impressão térmica e testar recuperação de falhas.
-- Validar estoque, fechamento de caixa e relatórios.
-- Testar em celular e computador antes de solicitar aprovação para publicar.
-
-## Regras de segurança do projeto
-
-- Nunca usar o projeto Supabase do Sabor do Chef.
-- Não conectar a segunda conta, publicar, contratar serviço pago ou alterar domínio sem autorização explícita.
-- Não usar dados fictícios como se fossem pedidos ou movimentações reais.
+## Observações
+- Os métodos Pix, dinheiro e cartão estão cadastrados como escolha no pedido, mas não existe integração de pagamento online; a cobrança é combinada/realizada na entrega.
+- A impressão atual usa a janela de impressão do navegador; integração direta com impressora térmica/Bluetooth ainda precisa ser feita e testada.
+- Não inventar produtos, preços, fotos, endereço, horários ou políticas comerciais.

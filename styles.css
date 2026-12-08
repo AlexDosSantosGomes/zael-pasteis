@@ -31,3 +31,88 @@
  .pbody p{font-size:10px;min-height:52px}
  .pfoot{font-size:13px}
 }
+
+/* Autenticação do administrador Zael */
+.auth-dialog{max-width:440px}.auth-link{border:0;background:transparent;text-decoration:underline;padding:12px 0;cursor:pointer;font:inherit}.auth-dialog .fine{line-height:1.5}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Admin modules: settings, stock and finance */
+.settings-form,.mini-form{display:grid;gap:11px;max-width:560px;margin:16px 0}
+.settings-form label,.mini-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#333}
+.settings-form input,.mini-form input,.mini-form select{height:42px;border:1px solid #ddd;border-radius:9px;padding:0 11px;font:inherit;background:#fff;min-width:0}
+.settings-form .setting-toggle{display:flex;align-items:center;gap:9px;padding:10px 0}
+.settings-form .setting-toggle input{width:18px;height:18px}
+.stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.mini-form{max-width:none;border:1px solid var(--line);border-radius:13px;padding:15px;margin:0}
+.mini-form>b{font:700 16px 'Space Grotesk'}
+.stock-alert{background:#fff5e5;border:1px solid #f1d7a8;border-radius:9px;padding:10px;color:#80520b;font-size:12px}
+.panel h3{font:700 17px 'Space Grotesk';margin:22px 0 8px}
+@media(max-width:700px){.stock-grid{grid-template-columns:1fr}.mini-form{padding:13px}}
+
+.store-notice{display:flex;flex-direction:column;gap:4px;padding:13px 16px;margin:0 auto 26px;max-width:1180px;border:1px solid #ead4d4;border-radius:12px;background:#fff7f7;color:#78252b;font-size:13px}
+.store-notice b{font-size:14px}
+.store-notice.is-open{background:#f1fbf4;border-color:#cde9d4;color:#23663a}
+.hp-field{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.order-actions{gap:8px;flex-wrap:wrap}
+.order-actions select{max-width:180px;min-height:38px;border:1px solid #ddd;border-radius:8px;padding:0 8px;background:white}
+.order-actions .smallbtn{white-space:nowrap}
+@media print{body *{visibility:hidden!important}#zael-print-root,#zael-print-root *{visibility:visible!important}#zael-print-root{position:absolute;inset:0;width:100%;padding:0 10px;font:12px monospace;color:#000}#zael-print-root h1,#zael-print-root h2{text-align:center}#zael-print-root .print-line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #777;padding:5px 0}}
+
+/* Identidade visual Zael Pastéis: vermelho, amarelo e branco */
+:root{--zael-red:#B5121B;--zael-yellow:#F5C400;--zael-white:#fff;--accent:var(--zael-red);--accent-soft:#fff6d6}
+.top{border-bottom-color:#f0d9a0}
+.logo{color:var(--zael-red)}
+.logo i{background:var(--zael-red);color:var(--zael-yellow)}
+.hero h1 em{color:var(--zael-red)}
+.hero label,.sectiontitle label,.admin label,.dialog>label{color:var(--zael-red)}
+.blackbtn{background:var(--zael-red);color:#fff}
+.blackbtn:hover,.add:hover{background:#930e16}
+.hero-visual .circle{background:#fff2bf}
+.hero-visual span{filter:none}
+.hero-visual b{background:var(--zael-yellow);color:var(--zael-red)}
+.benefits{background:#fff8df;border:1px solid #f4e2a3}
+.benefits>div{color:var(--zael-red)}
+.benefits small{color:#806d35}
+.cat.active{background:var(--zael-red);color:#fff;border-color:var(--zael-red)}
+.cat:hover{border-color:var(--zael-yellow);background:#fff9e5}
+.product:hover{border-color:#e8c94f}
+.photo{filter:none;background:radial-gradient(circle at 50% 42%,#fff 0,#fff8df 58%,#ffedb0 100%)}
+.add{background:var(--zael-red);color:#fff}
+.cartdock{border-top-color:#f0d98b}
+.cartdock .blackbtn{background:var(--zael-red)}
+.tabs button.selected{color:var(--zael-red);border-color:var(--zael-yellow)}
+.tabs button:hover{color:var(--zael-red)}
+.smallbtn.dark{background:var(--zael-red);border-color:var(--zael-red);color:#fff}
+.status{background:#fff1bd;color:#765600}
+.dialog .full{background:var(--zael-red)}
+.searchbox:focus-within{border-color:var(--zael-yellow);box-shadow:0 0 0 3px #f5c40030}
+.store-notice{border-color:#f0d98b;background:#fff9e5;color:#805b00}
+.store-notice.is-open{background:#fff8df;border-color:#e8c94f;color:#6c5200}
+.order-card{border-color:#f0dfaa}
+.order-actions select:focus,.dialog input:focus,.dialog select:focus{outline:2px solid #f5c400;outline-offset:1px}
+.panel h2,.panel h3{color:var(--zael-red)}
+@media print{#zael-print-root{color:#000}}
+
+/* Hero inspirado na referência enviada, preservando a identidade Zael */
+.hero-centered{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;max-width:none;width:100%;min-height:0;margin:0;padding:0 20px 42px;background:linear-gradient(120deg,#970d17 0%,#c21a24 55%,#e94a4f 100%);isolation:isolate}
+.hero-centered:before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:58%;background:#fff;border-radius:36px 36px 0 0}
+.hero-emblem{width:164px;height:164px;margin-top:34px;margin-bottom:28px;border:9px solid #fff;border-radius:50%;background:var(--zael-yellow);display:grid;place-items:center;box-shadow:0 10px 28px #0003;z-index:1}
+.hero-emblem-inner{width:100%;height:100%;border:4px solid var(--zael-red);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--zael-red);background:#fff8dc;box-shadow:inset 0 0 0 3px #fff}
+.hero-emblem-inner span{font:700 66px/.95 'Space Grotesk';letter-spacing:-5px}
+.hero-emblem-inner small{font-size:11px;font-weight:800;letter-spacing:3px;margin-top:4px}
+.hero-copy{width:min(100%,760px);padding:0 8px;display:flex;flex-direction:column;align-items:center}
+.hero-copy>label{color:var(--zael-red);font-size:11px;letter-spacing:2px}
+.hero-copy h1{font:700 clamp(36px,6vw,58px)/1.05 'Space Grotesk';letter-spacing:-2px;color:#171717;margin:13px 0 10px}
+.hero-copy h2{font:700 clamp(19px,3.5vw,28px)/1.25 'DM Sans',sans-serif;color:#292929;margin:0 0 17px}
+.hero-copy p{max-width:680px;color:#777;font-size:clamp(14px,2vw,19px);line-height:1.5;margin:0 auto 8px}
+.hero-copy .blackbtn{margin-top:22px}
+@media(max-width:700px){.hero-centered{padding:0 18px 32px}.hero-centered:before{height:69%;border-radius:30px 30px 0 0}.hero-emblem{width:142px;height:142px;margin-top:30px;margin-bottom:27px;border-width:8px}.hero-emblem-inner span{font-size:58px}.hero-emblem-inner small{font-size:10px}.hero-copy h1{font-size:40px;margin-top:10px}.hero-copy h2{font-size:21px;margin-bottom:15px}.hero-copy p{font-size:15px;max-width:420px}.hero-copy .blackbtn{margin-top:18px}}
+
+/* Ajuste solicitado: marca no lugar do emblema, sem textos promocionais */
+.hero-centered{justify-content:center;min-height:310px;padding:44px 20px 60px}
+.hero-centered:before{height:74%}
+.hero-brand{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:180px;height:180px;border:8px solid #fff;border-radius:50%;background:var(--zael-red);color:#fff;box-shadow:0 10px 28px #0003;outline:4px solid var(--zael-yellow);outline-offset:-16px}
+.hero-brand b{font:700 36px/.95 'Space Grotesk';letter-spacing:2px}
+.hero-brand small{font:800 14px/1.2 'DM Sans';letter-spacing:5px;margin-top:8px;color:var(--zael-yellow)}
+@media(max-width:700px){.hero-centered{min-height:265px;padding:34px 18px 45px}.hero-centered:before{height:76%;border-radius:30px 30px 0 0}.hero-brand{width:154px;height:154px;border-width:7px;outline-offset:-14px}.hero-brand b{font-size:31px}.hero-brand small{font-size:12px;letter-spacing:4px}}
