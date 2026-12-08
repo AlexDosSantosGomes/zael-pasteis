@@ -108,3 +108,11 @@
 .hero-copy p{max-width:680px;color:#777;font-size:clamp(14px,2vw,19px);line-height:1.5;margin:0 auto 8px}
 .hero-copy .blackbtn{margin-top:22px}
 @media(max-width:700px){.hero-centered{padding:0 18px 32px}.hero-centered:before{height:69%;border-radius:30px 30px 0 0}.hero-emblem{width:142px;height:142px;margin-top:30px;margin-bottom:27px;border-width:8px}.hero-emblem-inner span{font-size:58px}.hero-emblem-inner small{font-size:10px}.hero-copy h1{font-size:40px;margin-top:10px}.hero-copy h2{font-size:21px;margin-bottom:15px}.hero-copy p{font-size:15px;max-width:420px}.hero-copy .blackbtn{margin-top:18px}}
+
+/* Ajuste solicitado: marca no lugar do emblema, sem textos promocionais */
+.hero-centered{justify-content:center;min-height:310px;padding:44px 20px 60px}
+.hero-centered:before{height:74%}
+.hero-brand{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:180px;height:180px;border:8px solid #fff;border-radius:50%;background:var(--zael-red);color:#fff;box-shadow:0 10px 28px #0003;outline:4px solid var(--zael-yellow);outline-offset:-16px}
+.hero-brand b{font:700 36px/.95 'Space Grotesk';letter-spacing:2px}
+.hero-brand small{font:800 14px/1.2 'DM Sans';letter-spacing:5px;margin-top:8px;color:var(--zael-yellow)}
+@media(max-width:700px){.hero-centered{min-height:265px;padding:34px 18px 45px}.hero-centered:before{height:76%;border-radius:30px 30px 0 0}.hero-brand{width:154px;height:154px;border-width:7px;outline-offset:-14px}.hero-brand b{font-size:31px}.hero-brand small{font-size:12px;letter-spacing:4px}}
