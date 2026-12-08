@@ -158,3 +158,15 @@ body.dark-theme .store-notice.is-open{background:#1e3024;border-color:#315d3d;co
 body.dark-theme .status{background:#4b3d16;color:#ffe58a}
 body.dark-theme .ghost{background:#222;color:#fff;border-color:#444}
 body.dark-theme .quick-action{background:#ffffff20;color:#fff;border-color:#ffffff80}
+
+
+/* Correção de visibilidade: atalhos sempre visíveis ao lado direito da marca */
+.hero-brand-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px!important;overflow:visible!important;visibility:visible!important;opacity:1!important}
+.hero-quick-actions{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;position:static!important;visibility:visible!important;opacity:1!important;z-index:10!important;flex-shrink:0!important}
+.hero-quick-actions .quick-action{display:grid!important;visibility:visible!important;opacity:1!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;margin:0!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:50%!important;background:#8d1018!important;color:#fff!important;font-size:19px!important;line-height:1!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important;position:relative!important;z-index:11!important}
+.hero-quick-actions .quick-action span{display:block!important;visibility:visible!important;opacity:1!important;color:#fff!important;font-size:19px!important;line-height:1!important}
+@media(max-width:700px){
+ .hero-brand-row{gap:8px!important}
+ .hero-quick-actions{gap:7px!important}
+ .hero-quick-actions .quick-action{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+}
