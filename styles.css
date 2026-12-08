@@ -93,3 +93,18 @@
 .order-actions select:focus,.dialog input:focus,.dialog select:focus{outline:2px solid #f5c400;outline-offset:1px}
 .panel h2,.panel h3{color:var(--zael-red)}
 @media print{#zael-print-root{color:#000}}
+
+/* Hero inspirado na referência enviada, preservando a identidade Zael */
+.hero-centered{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;max-width:none;width:100%;min-height:0;margin:0;padding:0 20px 42px;background:linear-gradient(120deg,#970d17 0%,#c21a24 55%,#e94a4f 100%);isolation:isolate}
+.hero-centered:before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:58%;background:#fff;border-radius:36px 36px 0 0}
+.hero-emblem{width:164px;height:164px;margin-top:34px;margin-bottom:28px;border:9px solid #fff;border-radius:50%;background:var(--zael-yellow);display:grid;place-items:center;box-shadow:0 10px 28px #0003;z-index:1}
+.hero-emblem-inner{width:100%;height:100%;border:4px solid var(--zael-red);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--zael-red);background:#fff8dc;box-shadow:inset 0 0 0 3px #fff}
+.hero-emblem-inner span{font:700 66px/.95 'Space Grotesk';letter-spacing:-5px}
+.hero-emblem-inner small{font-size:11px;font-weight:800;letter-spacing:3px;margin-top:4px}
+.hero-copy{width:min(100%,760px);padding:0 8px;display:flex;flex-direction:column;align-items:center}
+.hero-copy>label{color:var(--zael-red);font-size:11px;letter-spacing:2px}
+.hero-copy h1{font:700 clamp(36px,6vw,58px)/1.05 'Space Grotesk';letter-spacing:-2px;color:#171717;margin:13px 0 10px}
+.hero-copy h2{font:700 clamp(19px,3.5vw,28px)/1.25 'DM Sans',sans-serif;color:#292929;margin:0 0 17px}
+.hero-copy p{max-width:680px;color:#777;font-size:clamp(14px,2vw,19px);line-height:1.5;margin:0 auto 8px}
+.hero-copy .blackbtn{margin-top:22px}
+@media(max-width:700px){.hero-centered{padding:0 18px 32px}.hero-centered:before{height:69%;border-radius:30px 30px 0 0}.hero-emblem{width:142px;height:142px;margin-top:30px;margin-bottom:27px;border-width:8px}.hero-emblem-inner span{font-size:58px}.hero-emblem-inner small{font-size:10px}.hero-copy h1{font-size:40px;margin-top:10px}.hero-copy h2{font-size:21px;margin-bottom:15px}.hero-copy p{font-size:15px;max-width:420px}.hero-copy .blackbtn{margin-top:18px}}
