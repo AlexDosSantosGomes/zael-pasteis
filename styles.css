@@ -170,3 +170,18 @@ body.dark-theme .quick-action{background:#ffffff20;color:#fff;border-color:#ffff
  .hero-quick-actions{gap:7px!important}
  .hero-quick-actions .quick-action{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 }
+
+
+/* Layout final dos atalhos: alinhados à direita e lado a lado */
+.hero-brand-row{position:relative!important;width:100%!important;max-width:100%!important;margin:0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.hero-quick-actions{position:absolute!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important}
+.hero-quick-actions .quick-action{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex:0 0 34px!important}
+@media(max-width:700px){
+ .hero-brand-row{width:100%!important}
+ .hero-quick-actions{right:2px!important;top:50%!important;gap:6px!important}
+ .hero-quick-actions .quick-action{width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;flex-basis:31px!important}
+}
+@media(max-width:370px){
+ .hero-quick-actions{right:0!important;gap:4px!important}
+ .hero-quick-actions .quick-action{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;flex-basis:28px!important}
+}
